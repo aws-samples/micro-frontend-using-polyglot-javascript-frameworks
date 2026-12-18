@@ -13,14 +13,45 @@ app.use(express.json());
 // Creating AWS DynamoDB client
 const dynamo = new AWS.DynamoDB.DocumentClient();
 
+// Browser origins allowed to read the API response, set by the CDK stack
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter((origin) => origin.length > 0);
+
+// Echoes the request origin only when it is allowed, so a rogue site gets no readable response
+function setCorsHeaders(req: express.Request, res: express.Response) {
+  const origin = req.headers.origin;
+
+  if (origin && allowedOrigins.indexOf(origin) !== -1) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+}
+
+// The caller identity comes from the Cognito authorizer, never from the request path or body.
+// serverless-http copies event.requestContext onto the express request.
+function getUserId(req: express.Request): string | undefined {
+  const requestContext = (req as any).requestContext;
+  return requestContext && requestContext.authorizer && requestContext.authorizer.claims
+    ? requestContext.authorizer.claims.sub
+    : undefined;
+}
+
 // Get API
-app.get('/charts/:userId', async (req, res) => {
+app.get('/charts', async (req, res) => {
 
-   res.setHeader('Access-Control-Allow-Origin', '*');
-   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); 
+   setCorsHeaders(req, res);
 
-   // Getting userId from pathParameters
-   const userId = req.params.userId;
+   // Getting userId from the verified Cognito claims
+   const userId = getUserId(req);
+
+   if (!userId) {
+      res.status(401).send(JSON.stringify({ message: 'Unauthorized' }))
+      return
+   }
 
    // Setting up DynamoDB query
    const findQueryParams = helpers.getChartsDataQuery(userId)
@@ -37,6 +68,7 @@ app.get('/charts/:userId', async (req, res) => {
        }
    } catch (err) {
        // Returning generic error message if something goes wrong
+       console.error('Failed to read charts data', err);
        res.status(500).send('Something went wrong!')
    }
 });
@@ -44,18 +76,24 @@ app.get('/charts/:userId', async (req, res) => {
 // Post API
 app.post('/charts', async (req, res) => {
 
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); 
+    setCorsHeaders(req, res);
 
+    // Getting userId from the verified Cognito claims
+    const userId = getUserId(req);
 
-    // Fetching body from the API request
+    if (!userId) {
+      res.status(401).send(JSON.stringify({ message: 'Unauthorized' }))
+      return
+    }
+
+    // Fetching body from the API request. Any userId in the body is ignored.
     let chartsData = typeof req.body == 'object' ? req.body : JSON.parse(req.body);
 
     // Setting up DynamoDB Query parameters
-    const findQueryParams = helpers.getChartsDataQuery(chartsData.userId)
+    const findQueryParams = helpers.getChartsDataQuery(userId)
 
     // Setting up DynamoDB Update parameters
-    const updateQueryParams = helpers.updateChartsDataQuery(chartsData)
+    const updateQueryParams = helpers.updateChartsDataQuery(userId, chartsData)
     
     try {
 
@@ -66,20 +104,14 @@ app.post('/charts', async (req, res) => {
       if(data.Item) {
         await dynamo.update(updateQueryParams).promise();
       } else {  // Creating the charts data if data is not found
-
-        // Setting up DynamoDB Query parameters for creating the charts data
-        const createQueryParams = {
-          TableName: process.env.TABLE_NAME || 'charts',
-          Item: chartsData
-        }
-
-        await dynamo.put(createQueryParams).promise();
+        await dynamo.put(helpers.createChartsDataQuery(userId, chartsData)).promise();
       }
 
       // Returning success message
       res.status(200).send('ChartsData saved successfully')
     } catch(err) {
       // Returning generic error message if something goes wrong
+      console.error('Failed to save charts data', err);
       res.status(500).send('Something went wrong!')
     }
 })

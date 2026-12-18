@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { mount } from "angularChartsApp/angularChartsApp";
 
-const AngularChartsAppModule = (userDataKey) => {
+const AngularChartsAppModule = ({ getAuthToken }) => {
   const ref = useRef(null);
   useEffect(()=> {
-    // Passing Cogito userDataKey to Angular app
-    mount(userDataKey);  
+    // Passing the Cognito id token getter to the Angular app
+    mount({ getAuthToken });
   }, []);   
   return <app-root></app-root>;
 };

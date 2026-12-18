@@ -15,6 +15,8 @@ AWS Amplify is leveraged hosting the app, configuring the CI/CD, and setting up 
 ![React Container App Architecture](/additional-assets/react-container-app-architecture.svg)
 
 ### Deployment of the above architecture on AWS
+
+`Note: Steps 1 to 5 create the Amazon Cognito user pool, and the Backend App deploy needs its user pool id. Run them before deploying the Backend App, then return here for Step 6 once the other apps are deployed.`
  
 #### Step 1: Clone Repository
 
@@ -56,6 +58,8 @@ amplify push
 ```
 
 ![react-container-app-push-auth](../additional-assets/react-container-app-push-auth.png)
+
+The user pool id is written to `src/aws-exports.js` as `aws_user_pools_id`. Read it from there and pass it to the [Backend App](../backend/README.md) deploy.
 
 ### Step 6: Add CI/CD and Deploy App
 
@@ -106,5 +110,13 @@ After completing *Step 6d*, come back to the existing terminal and hit enter. Yo
 Frontend Domain is the Container application, open it on the Browser and try out the Micro-Frontend App.  
 
 ![chart-app](../additional-assets/chart-app.png)
+
+### Step 8: Allow the Container App domain on the Backend API
+
+The Backend API only answers browser requests from the origins it was deployed with. Go back to the `backend` directory and run the deploy again with the Frontend Domain from Step 7.
+
+```console
+npx cdk deploy --all --outputs-file ./cdk-outputs.json -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=https://<frontend-domain>
+```
 
 [Lets' go back.](../README.md)

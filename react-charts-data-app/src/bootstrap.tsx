@@ -9,9 +9,12 @@ const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
+// Standalone run has no Cognito session; the container app supplies the real token getter.
+const noAuthToken = () => Promise.reject(new Error('No Cognito id token: react-charts-data-app was started standalone, run it through react-container-app'));
+
 root.render(
   <React.StrictMode>
-    <ChartData/>
+    <ChartData getAuthToken={noAuthToken}/>
   </React.StrictMode>
 );
 

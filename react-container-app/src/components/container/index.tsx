@@ -14,7 +14,7 @@ const CharDataApp = React.lazy(() => import('reactChartsDataApp/ChartData').then
 //Importing Angular Charts App
 const ChartsApp = React.lazy(() => import('../../utils/external-angular-app'));
 
-export type ContainerProps = { user?: any };
+export type ContainerProps = { user?: any; getAuthToken: () => Promise<string> };
 
 class Container extends React.Component<ContainerProps> {
   render() {
@@ -26,13 +26,13 @@ class Container extends React.Component<ContainerProps> {
               <div className="BMIDataAppHeader">
                 <i>@React App</i>
               </div>
-              <CharDataApp className="reactChartsDataApp" user={this.props.user}></CharDataApp>
+              <CharDataApp className="reactChartsDataApp" user={this.props.user} getAuthToken={this.props.getAuthToken}></CharDataApp>
             </MDBCol>
             <MDBCol className="BMIGraph">
               <div className="BMIChartsAppHeader">
                 <i>@Angular App</i>
               </div>
-              <ChartsApp userDataKey={this.props.user.userDataKey}/>
+              <ChartsApp getAuthToken={this.props.getAuthToken}/>
             </MDBCol>
           </div>
         </MDBContainer></>
