@@ -10,12 +10,16 @@ Infrastructure automation is performed using AWS CDK written in Typescript. CDK 
 
 ### 1: API Definition
 
+Both methods require an `Authorization: Bearer <Cognito id token>` header. The user is taken from the token, so a caller can only read and write its own record.
+
 | API | HTTP Verb | Purpose |
 |------------------------|----------------------|--------------------------------------|
-| /charts/:id | GET | Leveraged to get chart data for a user |
-| /charts | POST | Leveraged to update/create chart data for a user |
+| /charts | GET | Leveraged to get chart data for the signed-in user |
+| /charts | POST | Leveraged to update/create chart data for the signed-in user |
 
 ### 2: DynamoDB Table Definition
+
+The partition key is the `sub` claim of the signed-in user, taken from the id token.
 
 | Key | Data Type | 
 |----------|-------------------------|
@@ -38,12 +42,28 @@ Infrastructure automation is performed using AWS CDK written in Typescript. CDK 
 | AWS CodePipeline | Leveraged to automate release pipeline |
 | AWS Lambda Function | Leveraged to deploy backend code | 
 | AWS API Gateway | Front door and trigger for Lambda Function |
+| Amazon Cognito user pool authorizer | Validates the caller's id token before the request reaches the Lambda function |
+
+### 4: Deployment Context
+
+The stack takes two context values, because both are specific to your deployment:
+
+| Context value | Purpose |
+|----------|-------------------------|
+| userPoolId | Id of the Amazon Cognito user pool created by `amplify add auth` in the React Container App |
+| allowedOrigins | Comma separated list of browser origins allowed to call the API, for example the React Container App domain. `*` is rejected |
+
+All `cdk` commands (`bootstrap`, `synth`, `deploy`, `destroy`) need both values.
+
+Deploy this stack in the same AWS account and region as the user pool.
 
 ## Deployment on AWS
 
 ![Backend Architecture](/additional-assets/microfrontend-backend.svg)
 
 ### Deployment of the above architecture on AWS
+
+`Note: The Amazon Cognito user pool is created by the React Container App. Run Steps 1 to 5 of the` [React Container App deployment](../react-container-app/README.md) `first and keep the user pool id, then come back here.`
  
 #### Step 1: Clone Repository
 
@@ -68,14 +88,19 @@ npm run build:lambda
 
 Bootstrap environment is requried only for the first time when are running CDK on the AWS account. Bootstrapping creates resources that may be needed to deploy your stack like an Amazon S3 bucket for storing files and IAM roles that grant permissions needed to perform deployments.
 
+Pass the same context values as the deploy in Step 5.
+
 ```console
-cdk bootstrap
+cdk bootstrap -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=http://localhost:8080
 ```
 
 #### Step 5: Deploy infrastructure on AWS 
 
+Pass the Cognito user pool id and the browser origins allowed to call the API. The React Container App domain is only known after its hosting step, so use the local container origin for now and run the same command again with the real domain once the Container App is deployed.
+
 ```console
-npm run deploy
+npx eslint
+npx cdk deploy --all --outputs-file ./cdk-outputs.json -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=http://localhost:8080
 ```
 
 #### Step 6: Getting the Backend API URI 

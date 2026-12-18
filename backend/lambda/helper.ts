@@ -1,3 +1,6 @@
+// Chart fields the API reads and writes. The partition key is never taken from the request.
+export const CHART_FIELDS = ['mobilePhones', 'cameras', 'laptops', 'chairs', 'tables', 'wardrobes', 'jeans', 'shirts', 'shoes'];
+
 export  function getChartsDataQuery(userId: String): any{
     return {
       TableName: process.env.TABLE_NAME || 'charts',
@@ -5,10 +8,10 @@ export  function getChartsDataQuery(userId: String): any{
     }
 }
   
-export function updateChartsDataQuery(chartsData: any): any{
+export function updateChartsDataQuery(userId: String, chartsData: any): any{
     return {
       TableName: process.env.TABLE_NAME || 'charts',
-      Key: {userId: chartsData.userId},
+      Key: {userId: userId},
       UpdateExpression: `set mobilePhones = :mobilePhones , 
         cameras = :cameras , laptops = :laptops , 
         chairs = :chairs , tables = :tables , 
@@ -25,5 +28,18 @@ export function updateChartsDataQuery(chartsData: any): any{
         ":shirts": chartsData.shirts,
         ":shoes": chartsData.shoes,
       }
+    }
+}
+
+// Item for a brand new row, built field by field so the caller cannot write arbitrary attributes
+export function createChartsDataQuery(userId: String, chartsData: any): any{
+    const item: any = {userId: userId}
+    CHART_FIELDS.forEach((field) => {
+      item[field] = chartsData[field]
+    })
+
+    return {
+      TableName: process.env.TABLE_NAME || 'charts',
+      Item: item
     }
 }

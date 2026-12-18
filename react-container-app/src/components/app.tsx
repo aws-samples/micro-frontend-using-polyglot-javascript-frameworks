@@ -3,7 +3,7 @@ import {
   Authenticator,
   withAuthenticator
 } from '@aws-amplify/ui-react';
-import { Amplify } from 'aws-amplify';
+import { Amplify, Auth } from 'aws-amplify';
 import React, { Suspense } from 'react';
 
 // Importing Components
@@ -13,6 +13,12 @@ import Footer from './footer/footer';
 import Header from './header/header';
 
 Amplify.configure(awsconfig);
+
+// Called per request so Amplify refreshes an expired id token
+const getAuthToken = async (): Promise<string> => {
+  const session = await Auth.currentSession();
+  return session.getIdToken().getJwtToken();
+};
 
 class App extends React.Component {
   render() {
@@ -24,7 +30,7 @@ class App extends React.Component {
               {user && (
                 <><Header signOut={signOut} user={user} />
                   <Suspense fallback={<div>loading...</div>}>
-                    <Container user={user} />
+                    <Container user={user} getAuthToken={getAuthToken} />
                   </Suspense>
                   <Footer/>
                 </>

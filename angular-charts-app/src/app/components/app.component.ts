@@ -1,6 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { EChartsOption } from 'echarts';
+
+// Cognito id token getter provided by the container app
+import { AUTH_TOKEN_PROVIDER, AuthTokenProvider } from '../auth-token-provider';
 
 // Importing EChart configuration
 import { initOptions } from './echarts-config/initOptions';
@@ -26,10 +29,13 @@ export class AppComponent implements OnInit {
   options: EChartsOption = eChartOption;
   mergeOptions = {};
 
-  constructor(private http : HttpClient) {}
+  constructor(private http : HttpClient, @Inject(AUTH_TOKEN_PROVIDER) private getAuthToken: AuthTokenProvider) {}
 
-  updateChartsData(userId: string) {
-    this.http.get(`${backendAPI}/charts/${userId}`)
+  // The API derives the user from the token, so no user identifier is sent
+  async updateChartsData() {
+    const token = await this.getAuthToken();
+
+    this.http.get(`${backendAPI}/charts`, { headers: { Authorization: `Bearer ${token}` } })
       .subscribe(Response => {
         const API_Response: any = Response;
 
@@ -45,13 +51,11 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    const userDataKey = localStorage.getItem('userDataKey') || '0';
-    const user = JSON.parse(localStorage.getItem(userDataKey) || '{}');
-    this.updateChartsData(user.Username);
+    this.updateChartsData().catch(err => console.error(err));
 
     // Added a event listener to update the charts based on the data received on the 'CHARTS_UPDATE_EVENT' event
     window.addEventListener('CHARTS_UPDATE_EVENT', (customEvent: any) => {
-      this.updateChartsData(user.Username);
+      this.updateChartsData().catch(err => console.error(err));
     }, {
       passive: true
     });
