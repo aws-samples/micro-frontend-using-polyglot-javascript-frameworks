@@ -66,7 +66,7 @@ Micro-Frontend Charts Application provides a sample way to implement Micro-Front
 - Micro-Frontend sample implementation with React and Angular frameworks
 - Webpack5 and ModuleFederation for the Micro-Frontend
 - AWS Amplify for Frontend application deployment along with CI/CD
-- Amazon Cognito for the User Authentication using Amplify CLI.
+- Amazon Cognito for user authentication (using Amplify CLI) and for authorizing calls to the backend API
 - AWS CodeSuite for Backend Deployment
 - Infrastructure automation using Cloud Development Kit (CDK)   
 
@@ -231,10 +231,13 @@ In order to deploy the Micro-frontend application, you need to deploy the each a
 `Note: For all the apps open new terminal and clone the repository as mentioned in the deployment of each of the below apps`
 <dl><dd>
 
-### a) [Backend App](/backend/README.md) ####
-### b) [Angular Charts App](/angular-charts-app/README.md) ####
-### c) [React Charts Data App](/react-charts-data-app/README.md) ####
-### d) [React Container App](/react-container-app/README.md) ####
+### a) [React Container App](/react-container-app/README.md) - Steps 1 to 5 ####
+Creates the Amazon Cognito user pool. The Backend App deploy needs its user pool id.
+### b) [Backend App](/backend/README.md) ####
+### c) [Angular Charts App](/angular-charts-app/README.md) ####
+### d) [React Charts Data App](/react-charts-data-app/README.md) ####
+### e) [React Container App](/react-container-app/README.md) - Steps 6 to 8 ####
+Deploys the Container App and allows its domain on the Backend API.
 
 </dd></dl>
 
@@ -250,7 +253,7 @@ Once the above steps are performed, open React Container App's Domain URL and we
 
 Cleanup requires few commands to be executed for each of the applications deployed.
 
- a) Go to `backend` directory and use `cdk destroy --all` command.
+ a) Go to `backend` directory and use `cdk destroy --all -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=<origin>` command, with the values used for the deploy.
 
  b) Go to `angular-charts-app` directory and use `amplify delete` command.
 

@@ -15,17 +15,16 @@ interface ChartState {
   jeans: number;
   shirts: number;
   shoes: number;
-  userId: string;
 }
 
 const backendAPI = process.env.CHARTS_BACKEND_API_URL || 'http://localhost:3000';
 
 // ChartData Props
-export type ChartDataProps = { user?: any };
+export type ChartDataProps = { user?: any; getAuthToken: () => Promise<string> };
 
 // ChartData Component
 export class ChartData extends React.Component<ChartDataProps, ChartState> {
-  constructor(props: {user: any}) {
+  constructor(props: ChartDataProps) {
     super(props);
 
     this.state = {
@@ -37,8 +36,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
       wardrobes: 0,
       jeans: 0,
       shirts: 0,
-      shoes: 0,
-      userId: (this.props.user)? this.props.user.username : ''
+      shoes: 0
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -46,15 +44,23 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
     this.saveData = this.saveData.bind(this);
   }
 
+  // Cognito id token for the signed-in user, fetched per request
+  async authHeader() {
+    const token = await this.props.getAuthToken();
+    return { Authorization: `Bearer ${token}` };
+  }
+
   // Get ChartData and update the state
   async getChartsData() {
 
-    // Getting ChartData from API
+    // Getting ChartData from API. The API derives the user from the token.
     try {
-      const res = await axios.get( `${backendAPI}/charts/${this.props.user.username}`);
+      const res = await axios.get(`${backendAPI}/charts`, { headers: await this.authHeader() });
       const { data, status } = await res;
       if (status === 200) {
-        this.setState(data);
+        const chartFields = { ...data };
+        delete chartFields.userId; // table key, not part of the form
+        this.setState(chartFields);
       }
     } catch (err) {
       console.log('Something went wrong!');
@@ -65,7 +71,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
   // Persist chart data to the database using API
   async updateChartsData() {
     if (this.props.user) {
-      await axios.post(`${backendAPI}/charts`, this.state);
+      await axios.post(`${backendAPI}/charts`, this.state, { headers: await this.authHeader() });
     } else {
       alert('Not a vaild user!');
     }

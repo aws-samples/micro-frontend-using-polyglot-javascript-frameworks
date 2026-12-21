@@ -5,11 +5,33 @@ import { LambdaCICDStack } from '../src/lambda-ci-cd';
 
 const app = new cdk.App();
 
+// Cognito user pool created by `amplify add auth` in react-container-app, and the browser
+// origins allowed to call the API. Both are deployment specific, so they come in as context.
+const userPoolId = app.node.tryGetContext('userPoolId');
+if (!userPoolId) {
+    throw new Error('Missing required context "userPoolId". Deploy with: cdk deploy --all -c userPoolId=<pool-id> -c allowedOrigins=<origin>[,<origin>]');
+}
+
+const allowedOrigins: string[] = String(app.node.tryGetContext('allowedOrigins') || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+
+if (allowedOrigins.length === 0) {
+    throw new Error('Missing required context "allowedOrigins". Deploy with: cdk deploy --all -c userPoolId=<pool-id> -c allowedOrigins=<origin>[,<origin>]');
+}
+
+if (allowedOrigins.includes('*')) {
+    throw new Error('Context "allowedOrigins" must list the frontend origins, not "*"');
+}
+
 // Backend Services for the Microfrontend App
 // Services - AWS Lambda, Amazon API Gateway and Amazon Dynamodb
 const lambdaFunction = new LambdaDynamoDBApiStack(app, 'Microfrontend-Backend', {
     stackName: 'Microfrontend-Backend',
-    dynamoDBTable: 'microfrontend-charts'
+    dynamoDBTable: 'microfrontend-charts',
+    userPoolId,
+    allowedOrigins
 });
 
 // // Code Repository for the Microfrontend - React Container App
