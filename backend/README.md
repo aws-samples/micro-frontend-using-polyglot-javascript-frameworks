@@ -59,7 +59,7 @@ Deploy this stack in the same AWS account and region as the user pool.
 
 ## Deployment on AWS
 
-![Backend Architecture](/additional-assets/microfrontend-backend.svg)
+![Backend Architecture](../additional-assets/microfrontend-backend.svg)
 
 ### Deployment of the above architecture on AWS
 
@@ -109,7 +109,7 @@ npx cdk deploy --all --outputs-file ./cdk-outputs.json -c userPoolId=<cognito-us
 
 Once the CDK deployment is successful, go to the *cdk-outputs.json* file present in the backend app, and copy the value of "APIGatewayURL". We would need API URL for the frontend apps. 
 
-![CDK Output](/additional-assets/cdk-output.png)
+![CDK Output](../additional-assets/cdk-output.png)
 
 After completing the Backend App deployment, we can proceed with the Frontend Applications deployment.
 

@@ -10,7 +10,7 @@ Make sure we have Amplify CLI up and running, and for installation use the [Ampl
 
 ## Deployment on AWS
 
-![React Charts Data App Architecture](/additional-assets/react-charts-data-app-architecture.svg)
+![React Charts Data App Architecture](../additional-assets/react-charts-data-app-architecture.svg)
 
 ### Deployment of the above architecture on AWS
  

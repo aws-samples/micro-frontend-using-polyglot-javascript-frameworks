@@ -10,7 +10,7 @@ Make sure we have Amplify CLI up and running, and for installation use the [Ampl
 
 ## Deployment on AWS
 
-![Angular Charts App Architecture](/additional-assets/angular-charts-app-architecture.svg)
+![Angular Charts App Architecture](../additional-assets/angular-charts-app-architecture.svg)
 
 ### Deployment of the above architecture on AWS
  

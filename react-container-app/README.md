@@ -12,7 +12,7 @@ AWS Amplify is leveraged hosting the app, configuring the CI/CD, and setting up 
 
 ## Deployment on AWS
 
-![React Container App Architecture](/additional-assets/react-container-app-architecture.svg)
+![React Container App Architecture](../additional-assets/react-container-app-architecture.svg)
 
 ### Deployment of the above architecture on AWS
 

@@ -13,7 +13,7 @@ Micro-Frontend helped us to achieve the following:
 - Increased Agility and Scalability.
 - Independently Deployment. 
 
-![Deployment](/additional-assets/microfrontend-deployment.svg)
+![Deployment](additional-assets/microfrontend-deployment.svg)
 
 </dd></dl>
 
@@ -82,7 +82,7 @@ We have leveraged Webpack 5 and the Module Federation plugin to implement our Mi
 
 Module Federation is a native plug-in for Webpack 5, that allows sharing chunks of JavaScript code between frontend applications at Run-Time. This helped the development to work in isolation on separate builds or application components. Multiple separate builds are loaded at runtime to form a single application. These separate builds act like containers and can expose and consume code between builds, creating a single, unified application.
 
-![ModuleFederation](/additional-assets/webpack-modulefederation.png)
+![ModuleFederation](additional-assets/webpack-modulefederation.png)
 
 ### b) <ins>Steps for importing React App in React Container</ins>
 <dl><dd>
@@ -91,19 +91,19 @@ Module Federation is a native plug-in for Webpack 5, that allows sharing chunks 
 
 Expose the component from the <i>/react-charts-data-app/webpack.config.js</i> file
 
-![react-charts-data-app-exposing-component](/additional-assets/react-charts-data-app-exposing-component.png)
+![react-charts-data-app-exposing-component](additional-assets/react-charts-data-app-exposing-component.png)
 
 #### ii: <ins> Add React App Microservice as a remote app in the React Container </ins>
 
 React App Microservice remote in the <i>/react-container-app/webpack.config.js</i> file
 
-![react-container-app-importing-react-component](/additional-assets/react-container-app-importing-react-component.png)
+![react-container-app-importing-react-component](additional-assets/react-container-app-importing-react-component.png)
 
 #### iii: <ins> Use the imported component in the React Container </ins>
 
 Use the imported component within the container application in the <i>react-container-app/src/components/container/index.tsx</i> file
 
-![react-charts-in-react-container](/additional-assets/react-charts-in-react-container.png)
+![react-charts-in-react-container](additional-assets/react-charts-in-react-container.png)
 
 </dd></dl>
 
@@ -112,31 +112,31 @@ Use the imported component within the container application in the <i>react-cont
 
 #### i: <ins> Bootstrap the Angular App  </ins>
 
-![bootstraping-angular-app](/additional-assets/bootstraping-angular-app.png)
+![bootstraping-angular-app](additional-assets/bootstraping-angular-app.png)
 
 #### ii: <ins> Expose the Angular APP Component </ins>
 
 Expose the component from the <i>/angular-charts-app/webpack.config.js</i> file
 
-![angular-app-exposing-component.png](/additional-assets/angular-app-exposing-component.png)
+![angular-app-exposing-component.png](additional-assets/angular-app-exposing-component.png)
 
 #### iii: <ins> Add Angular App Microservice as a remote app in the React Container </ins>
 
 Angular App Microservice remote in the <i>/react-container-app/webpack.config.js</i> file
 
-![react-container-app-importing-angular-component.png](/additional-assets/react-container-app-importing-angular-component.png)
+![react-container-app-importing-angular-component.png](additional-assets/react-container-app-importing-angular-component.png)
 
 #### iv: <ins> Mount Angular App Microservice in the React Container </ins>
 
 Mount Angular App on <i>/react-container-app/src/utils/external-angular-app.jsx</i> file
 
-![mount-angular-app-on-react-container-app.png](/additional-assets/mount-angular-app-on-react-container-app.png)
+![mount-angular-app-on-react-container-app.png](additional-assets/mount-angular-app-on-react-container-app.png)
 
 #### v: <ins> Use the mounted component in the React Container </ins>
 
 Use the mounted component within the container application in the <i>/react-container-app/src/components/container/index.tsx</i> file
 
-![angular-charts-app-in-react-container](/additional-assets/angular-charts-app-in-react-container.png)
+![angular-charts-app-in-react-container](additional-assets/angular-charts-app-in-react-container.png)
 
 </dd></dl>
 </dd></dl>
@@ -170,6 +170,7 @@ For the backend, we have leveraged NodeJS code deployed on [AWS Lambda functions
 Backend infrastructure code is automated using AWS Cloud Development Kit (AWS CDK).
 
 </dd></dl>
+</dd></dl>
 
 ## 5: Architecture Diagram <a name="architecture-diagram"></a> 
 
@@ -177,7 +178,7 @@ Backend infrastructure code is automated using AWS Cloud Development Kit (AWS CD
 
 [AWS Amplify](https://aws.amazon.com/amplify/) is leveraged to host our "Client Side Rendering" Frontend Application. AWS Amplify uses internally uses AWS Serverless Services like [CloudFront](https://aws.amazon.com/cloudfront/) and [S3 Bucket](https://aws.amazon.com/s3/) to deploy the frontend application. 
 
-![Deployment Architecture](/additional-assets/microfrontend-architecture.svg)
+![Deployment Architecture](additional-assets/microfrontend-architecture.svg)
 
 </dd></dl>
 
@@ -226,24 +227,19 @@ aws --version
 
 <dl><dd>
 
-In order to deploy the Micro-frontend application, you need to deploy the each applications one by one in the order mentioned below: 
+To deploy the Micro-frontend application, deploy the apps one by one in this order:
 
 `Note: For all the apps open new terminal and clone the repository as mentioned in the deployment of each of the below apps`
-<dl><dd>
 
-### a) [React Container App](/react-container-app/README.md) - Steps 1 to 5 ####
-Creates the Amazon Cognito user pool. The Backend App deploy needs its user pool id.
-### b) [Backend App](/backend/README.md) ####
-### c) [Angular Charts App](/angular-charts-app/README.md) ####
-### d) [React Charts Data App](/react-charts-data-app/README.md) ####
-### e) [React Container App](/react-container-app/README.md) - Steps 6 to 8 ####
-Deploys the Container App and allows its domain on the Backend API.
-
-</dd></dl>
+1. **[React Container App](react-container-app/README.md), Steps 1 to 5**: creates the Amazon Cognito user pool. The Backend App deploy needs its user pool id.
+2. **[Backend App](backend/README.md)**: deploys the API (API Gateway, Lambda and DynamoDB), the CodeCommit repositories for all apps, and the Lambda pipeline.
+3. **[Angular Charts App](angular-charts-app/README.md)**: deploys the Angular app that draws the charts.
+4. **[React Charts Data App](react-charts-data-app/README.md)**: deploys the React app with the data entry form.
+5. **[React Container App](react-container-app/README.md), Steps 6 to 8**: deploys the Container App and allows its domain on the Backend API.
 
 Once the above steps are performed, open React Container App's Domain URL and we will get the Micro-Frontend app.
 
-![chart-app](/additional-assets/chart-app.png)
+![chart-app](additional-assets/chart-app.png)
 
 </dd></dl>
 
