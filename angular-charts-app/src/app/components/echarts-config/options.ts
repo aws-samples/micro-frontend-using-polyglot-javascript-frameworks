@@ -25,7 +25,7 @@ export const eChartOption: EChartsOption = {
   },
   series: [
     {
-      name: 'Prodcut Categories',
+      name: 'Product Categories',
       type: 'pie',
       selectedMode: 'single',
       radius: [0, '35%'],

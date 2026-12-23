@@ -8,6 +8,12 @@
   margin-top: -4%;
   padding-left: 0%;  
 }
+// ECharts needs a sized element; it follows the column width and keeps the old 850x700 shape
+.angularCharts echarts {
+  display: block;
+  width: 100%;
+  aspect-ratio: 85 / 70;
+}
 
 .angularChartsAppText {
   padding-top: 4%;

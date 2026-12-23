@@ -1,5 +1,5 @@
-declare module 'chartsApp/chartsApp' {
-  export { mount } from 'chartsApp/chartsApp';
+declare module 'angularChartsApp/angularChartsApp' {
+  export function mount(hostElement: HTMLElement, options: { getAuthToken: () => Promise<string> }): () => void;
 }
 
 declare module 'reactChartsDataApp/ChartData' {

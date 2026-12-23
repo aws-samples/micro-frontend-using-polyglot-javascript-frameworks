@@ -9,11 +9,6 @@ export type HeaderProps = { signOut?: any; user?: any };
 
 // Header component for the application
 class Header extends React.Component<HeaderProps> {
-
-  constructor(props: any) {
-    super(props);
-  }
-
   render() {
     return (
       <>

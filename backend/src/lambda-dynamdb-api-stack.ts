@@ -3,31 +3,30 @@ import { Construct } from 'constructs';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { AttributeType, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { AuthorizationType, CognitoUserPoolsAuthorizer, LambdaIntegration, ResponseType, RestApi } from 'aws-cdk-lib/aws-apigateway';
-import * as apigw from 'aws-cdk-lib/aws-apigateway';
 import { UserPool } from 'aws-cdk-lib/aws-cognito';
 import { join } from 'path'
 
 interface LambdaDynamoDBApiProps extends StackProps {
-  stackName?: string,
-  dynamoDBTable?: string,
+  stackName: string,
+  dynamoDBTable: string,
   userPoolId: string,
   allowedOrigins: string[]
 }
 
-// Stack to setup CI/CD for Lambda function
+// Charts API: Lambda function behind API Gateway with a Cognito authorizer, and its DynamoDB table
 export class LambdaDynamoDBApiStack extends Stack {
   public readonly lambdaFunction: lambda.Function;
-  public readonly restAPI: apigw.LambdaRestApi;
+  public readonly restAPI: RestApi;
   constructor(scope: Construct, id: string, props: LambdaDynamoDBApiProps) {
     super(scope, id, props);
 
     // AWS DynamoDB Table
-    const dynamoTable = new Table(this, `${props?.dynamoDBTable}`, {
+    const dynamoTable = new Table(this, props.dynamoDBTable, {
       partitionKey: {
         name: 'userId',
         type: AttributeType.STRING
       },
-      tableName: props?.dynamoDBTable,
+      tableName: props.dynamoDBTable,
       removalPolicy: RemovalPolicy.DESTROY, // NOT recommended for production code, default removal policy is RETAIN
     });
 
@@ -37,7 +36,7 @@ export class LambdaDynamoDBApiStack extends Stack {
       code: lambda.Code.fromAsset(join(__dirname, '../lambda-compiled-code')),  // code loaded from "lambda" directory
       handler: 'index.handler',                                                             // file is "index", function is "handler"
       environment: {                                                        // Envirnment Variables
-        TABLE_NAME: `${props?.dynamoDBTable}`,
+        TABLE_NAME: props.dynamoDBTable,
         ALLOWED_ORIGINS: props.allowedOrigins.join(',')
       },
       memorySize: 512,
@@ -94,11 +93,10 @@ export class LambdaDynamoDBApiStack extends Stack {
     // Only the item-level calls the handler makes; no Scan, Query, Delete or batch access
     dynamoTable.grant(this.lambdaFunction, 'dynamodb:GetItem', 'dynamodb:PutItem');
 
-     // Exports GraphQL API URL Endpoint
+    // REST API URL the frontends call
     new CfnOutput(this, 'APIGatewayURL', {
       value: `https://${this.restAPI.restApiId}.execute-api.${this.region}.amazonaws.com/${this.restAPI.deploymentStage.stageName}`,
       description: 'API Gateway URL',
-      exportName: 'apiGatewayURL',
     });
   }
 }

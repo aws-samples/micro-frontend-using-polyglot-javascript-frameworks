@@ -8,8 +8,7 @@
     "aws-amplify": "^6.22.3",
     "mdb-react-ui-kit": "^10.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "web-vitals": "^6.2.3"
+    "react-dom": "^19.3.1"
   },
   "scripts": {
     "clean": "rm -rf node_modules build",

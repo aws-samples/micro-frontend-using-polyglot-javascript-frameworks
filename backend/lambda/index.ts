@@ -52,7 +52,7 @@ app.get('/charts', async (req, res) => {
    const userId = getUserId(req);
 
    if (!userId) {
-      res.status(401).send(JSON.stringify({ message: 'Unauthorized' }))
+      res.status(401).json({ message: 'Unauthorized' })
       return
    }
 
@@ -65,9 +65,9 @@ app.get('/charts', async (req, res) => {
       
        // Returning result if Item is found
        if(result.Item){
-          res.status(200).send(JSON.stringify(result.Item))
+          res.status(200).json(result.Item)
        } else {
-          res.status(204).send(JSON.stringify({}))
+          res.status(204).end()
        }
    } catch (err) {
        // Returning generic error message if something goes wrong
@@ -85,7 +85,7 @@ app.post('/charts', async (req, res) => {
     const userId = getUserId(req);
 
     if (!userId) {
-      res.status(401).send(JSON.stringify({ message: 'Unauthorized' }))
+      res.status(401).json({ message: 'Unauthorized' })
       return
     }
 

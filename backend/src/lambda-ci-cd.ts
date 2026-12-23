@@ -8,7 +8,7 @@ import * as iam from 'aws-cdk-lib/aws-iam'
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 
 interface LambdaCICDStackProps extends StackProps {
-  stackName?: string,
+  stackName: string,
   repository: codecommit.IRepository;
   lambdaFunction: lambda.Function;
 }
@@ -24,10 +24,10 @@ export class LambdaCICDStack extends Stack {
     // Adding permissions to policy 
     codeBuildPolicy.addActions( "lambda:UpdateFunctionCode", "lambda:ListFunctions", "lambda:GetFunction")
     
-    // Adding permissions to allow all the resources
+    // Scoped to the one function this pipeline deploys
     codeBuildPolicy.addResources(props.lambdaFunction.functionArn);
 
-    // CI/CD Pipleline
+    // CI/CD Pipeline
     new CodePipeline(this, `${props.stackName}-pipeline`, {
       pipelineName: `${props.stackName}-pipeline`,
       // V2 bills per action minute (100 free/month), cheaper than V1's $1/month for a rarely run pipeline

@@ -124,7 +124,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
             </MDBInputGroup>
           </MDBRow>
 
-          <label><MDBTypography variant='h6'>Furnitures</MDBTypography></label>
+          <label><MDBTypography variant='h6'>Furniture</MDBTypography></label>
           <MDBRow>
             <MDBInputGroup className='mb-3' textBefore='Chairs'>
               <input className='form-control' type='number' min='0' aria-label="Chairs" name="chairs" value={this.state.chairs} onChange={this.handleChange} />
@@ -139,7 +139,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
             </MDBInputGroup>
           </MDBRow>
 
-          <label><MDBTypography variant='h6'>Apparels</MDBTypography></label>
+          <label><MDBTypography variant='h6'>Apparel</MDBTypography></label>
           <MDBRow>
             <MDBInputGroup className='mb-3' textBefore='Jeans'>
               <input className='form-control' type='number' min='0' aria-label="Jeans" name="jeans" value={this.state.jeans} onChange={this.handleChange} />
@@ -148,7 +148,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
             <MDBInputGroup className='mb-3' textBefore='Shirts'>
               <input className='form-control' type='number' min='0' aria-label="Shirts" name="shirts" value={this.state.shirts} onChange={this.handleChange} />
             </MDBInputGroup>
-            <MDBInputGroup className='mb-3' textBefore='shoes'>
+            <MDBInputGroup className='mb-3' textBefore='Shoes'>
               <input className='form-control' type='number' min='0' aria-label="Shoes" name="shoes" value={this.state.shoes} onChange={this.handleChange} />
             </MDBInputGroup>
           </MDBRow>
