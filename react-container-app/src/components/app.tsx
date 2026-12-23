@@ -1,7 +1,6 @@
 import {
   Authenticator,
-  ThemeProvider,
-  withAuthenticator
+  ThemeProvider
 } from '@aws-amplify/ui-react';
 import { Amplify } from 'aws-amplify';
 import { fetchAuthSession } from 'aws-amplify/auth';
@@ -47,5 +46,4 @@ class App extends React.Component {
   }
 }
 
-export default withAuthenticator(App);
-
+export default App;

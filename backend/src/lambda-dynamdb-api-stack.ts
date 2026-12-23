@@ -41,12 +41,18 @@ export class LambdaDynamoDBApiStack extends Stack {
         ALLOWED_ORIGINS: props.allowedOrigins.join(',')
       },
       memorySize: 512,
-      timeout: Duration.seconds(300)
+      // API Gateway gives up after 29s, so a longer timeout only burns Lambda time
+      timeout: Duration.seconds(10)
     })
 
     // Rest API to expose Lambda Function
     this.restAPI = new RestApi(this, `${this.stackName}-Endpoint`, {
       restApiName: `${this.stackName}-api`,
+      // Stage-wide cap so one signed-up user cannot run up Lambda and DynamoDB cost
+      deployOptions: {
+        throttlingRateLimit: 10,
+        throttlingBurstLimit: 20
+      },
       defaultCorsPreflightOptions: { // 👇 set up CORS
         allowMethods: ['OPTIONS', 'GET', 'POST'],
         allowOrigins: props.allowedOrigins,
@@ -86,7 +92,7 @@ export class LambdaDynamoDBApiStack extends Stack {
     });
 
     // Only the item-level calls the handler makes; no Scan, Query, Delete or batch access
-    dynamoTable.grant(this.lambdaFunction, 'dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem');
+    dynamoTable.grant(this.lambdaFunction, 'dynamodb:GetItem', 'dynamodb:PutItem');
 
      // Exports GraphQL API URL Endpoint
     new CfnOutput(this, 'APIGatewayURL', {

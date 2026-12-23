@@ -1,21 +1,27 @@
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const MiniCSSPlugin = require('mini-css-extract-plugin');
-const MiniCSSExtractPlugin = require('mini-css-extract-plugin');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const CompressionPlugin = require('compression-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const MinimizerPlugin = require('minimizer-webpack-plugin');
-const { ModuleFederationPlugin } = require('webpack').container;
+const { container: { ModuleFederationPlugin }, WebpackError } = require('webpack');
 const path = require('path');
 const zlib = require('zlib');
+const deps = require('./package.json').dependencies;
 
-let reactChartsDataApp = "reactChartsDataApp@http://localhost:8081/remoteEntry.js"
-let angularChartsaApp = "angularChartsApp@http://localhost:8082/remoteEntry.js"
+const reactChartsDataApp = `reactChartsDataApp@${process.env.REACT_CHARTS_DATA_APP || 'http://localhost:8081'}/remoteEntry.js`
+const angularChartsApp = `angularChartsApp@${process.env.ANGULAR_CHARTS_APP || 'http://localhost:8082'}/remoteEntry.js`
 
-// If REACT_CHARTS_DATA_APP and ANGULAR_CHARTS_APP are exported use the following
-if (process.env.REACT_CHARTS_DATA_APP && process.env.ANGULAR_CHARTS_APP) {
-  reactChartsDataApp = `reactChartsDataApp@${process.env.REACT_CHARTS_DATA_APP}/remoteEntry.js`
-  angularChartsaApp = `angularChartsApp@${process.env.ANGULAR_CHARTS_APP}/remoteEntry.js`
-}
+// Production builds must not silently load the remotes from localhost
+const requireEnvInProduction = (names) => ({
+  apply(compiler) {
+    compiler.hooks.thisCompilation.tap('RequireEnvInProduction', (compilation) => {
+      const missing = names.filter((name) => !process.env[name]);
+      if (compiler.options.mode === 'production' && missing.length > 0) {
+        compilation.errors.push(new WebpackError(`Set ${missing.join(', ')} for production builds (e.g. http://localhost:8081 and http://localhost:8082 for a local build)`));
+      }
+    });
+  }
+});
 
 module.exports = {
   entry: './src/index',
@@ -38,13 +44,13 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.(jsx|js|tsx)$/,
+        test: /\.[jt]sx?$/,
         loader: 'ts-loader',
         exclude: /node_modules/,
       },
       {
         test: /\.(css)$/,
-        use: [MiniCSSPlugin.loader, "css-loader"],
+        use: [MiniCssExtractPlugin.loader, "css-loader"],
       },
       {
         test: /\.(png|svg|jpg|jpeg|gif|ico)$/,
@@ -60,7 +66,12 @@ module.exports = {
     new ModuleFederationPlugin({
       remotes: {
         reactChartsDataApp: reactChartsDataApp,
-        angularChartsApp: angularChartsaApp
+        angularChartsApp: angularChartsApp
+      },
+      // One React for the page; a second copy breaks hooks in the remote components
+      shared: {
+        'react': { singleton: true, requiredVersion: deps['react'] },
+        'react-dom': { singleton: true, requiredVersion: deps['react-dom'] }
       },
     }),
     new CopyWebpackPlugin({
@@ -72,11 +83,8 @@ module.exports = {
         },
       ],
     }),
-    new MiniCSSPlugin({
-      filename: 'style.css'
-    }),
-    new MiniCSSExtractPlugin({
-      filename:'style.[contenthash].css'
+    new MiniCssExtractPlugin({
+      filename: 'style.[contenthash].css'
     }),
     new HtmlWebpackPlugin({
       template: './public/index.html',
@@ -93,6 +101,7 @@ module.exports = {
       threshold: 10240,
       minRatio: 0.8,
       deleteOriginalAssets: false,
-    })
+    }),
+    requireEnvInProduction(['REACT_CHARTS_DATA_APP', 'ANGULAR_CHARTS_APP'])
   ],
 };

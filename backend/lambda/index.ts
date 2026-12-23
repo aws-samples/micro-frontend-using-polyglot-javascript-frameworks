@@ -2,7 +2,7 @@ import type { Handler } from 'aws-lambda';
 import serverless from 'serverless-http';
 import express from 'express';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 
 // Using the helper functions
 import * as helpers from './helper';
@@ -89,27 +89,16 @@ app.post('/charts', async (req, res) => {
       return
     }
 
-    // Fetching body from the API request. Any userId in the body is ignored.
-    // Express 5 leaves req.body undefined when no body parser matched.
-    const chartsData = req.body ?? {};
+    // Express 5 leaves req.body undefined when no body parser matched. Any userId in the body is ignored.
+    const parsed = helpers.parseChartsData(req.body);
 
-    // Setting up DynamoDB Query parameters
-    const findQueryParams = helpers.getChartsDataQuery(userId)
+    if ('invalidFields' in parsed) {
+      res.status(400).json({ message: 'Chart fields must be non-negative numbers', invalidFields: parsed.invalidFields })
+      return
+    }
 
-    // Setting up DynamoDB Update parameters
-    const updateQueryParams = helpers.updateChartsDataQuery(userId, chartsData)
-    
     try {
-
-      // Checking if the chart data exists for the user
-      const data = await dynamo.send(new GetCommand(findQueryParams));
-      
-      // Updating the charts data if data is found
-      if(data.Item) {
-        await dynamo.send(new UpdateCommand(updateQueryParams));
-      } else {  // Creating the charts data if data is not found
-        await dynamo.send(new PutCommand(helpers.createChartsDataQuery(userId, chartsData)));
-      }
+      await dynamo.send(new PutCommand(helpers.createChartsDataQuery(userId, parsed.data)));
 
       // Returning success message
       res.status(200).send('ChartsData saved successfully')

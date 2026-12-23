@@ -76,7 +76,7 @@ class Footer extends React.Component {
             </MDBBtn>
 
             <div className='text-center p-2 text-black' style={{ backgroundColor: 'rgba(0, 0, 0, 0)' }}>
-              © 2023 Copyright:
+              © {new Date().getFullYear()} Copyright:{' '}
               <a className='website-link text-black' href='#!'>
                 ChartApp.com
               </a>

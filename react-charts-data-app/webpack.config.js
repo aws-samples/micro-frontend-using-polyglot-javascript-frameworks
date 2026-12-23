@@ -1,10 +1,22 @@
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const {container, DefinePlugin} = require('webpack');
+const {container, DefinePlugin, WebpackError} = require('webpack');
 const path = require('path');
 const zlib = require('zlib');
 const CompressionPlugin = require("compression-webpack-plugin");
 const MinimizerPlugin = require('minimizer-webpack-plugin');
 const deps = require("./package.json").dependencies;
+
+// Production builds must not silently fall back to localhost
+const requireEnvInProduction = (names) => ({
+    apply(compiler) {
+        compiler.hooks.thisCompilation.tap('RequireEnvInProduction', (compilation) => {
+            const missing = names.filter((name) => !process.env[name]);
+            if (compiler.options.mode === 'production' && missing.length > 0) {
+                compilation.errors.push(new WebpackError(`Set ${missing.join(', ')} for production builds (e.g. CHARTS_BACKEND_API=http://localhost:3000 for a local build)`));
+            }
+        });
+    }
+});
 
 module.exports = {
     entry: './src/index',
@@ -27,7 +39,7 @@ module.exports = {
     module: {
         rules: [
             {
-                test: /\.(jsx|js|tsx)$/,
+                test: /\.[jt]sx?$/,
                 loader: 'ts-loader',
                 exclude: /node_modules/,
             },
@@ -55,12 +67,10 @@ module.exports = {
             shared: {
                 'react': {
                     singleton: true,
-                    eager: true,
                     requiredVersion: deps["react"]
                 },
                 'react-dom': {
                     singleton: true,
-                    eager: true,
                     requiredVersion: deps["react-dom"]
                 }
             },
@@ -82,7 +92,8 @@ module.exports = {
             deleteOriginalAssets: false,
         }),
         new DefinePlugin({
-            'process.env.CHARTS_BACKEND_API_URL': JSON.stringify(`${process.env.CHARTS_BACKEND_API}`),
-        })
+            'process.env.CHARTS_BACKEND_API_URL': JSON.stringify(process.env.CHARTS_BACKEND_API || 'http://localhost:3000'),
+        }),
+        requireEnvInProduction(['CHARTS_BACKEND_API'])
     ],
 };

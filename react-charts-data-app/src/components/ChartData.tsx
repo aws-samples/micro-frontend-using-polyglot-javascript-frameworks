@@ -4,20 +4,16 @@ import React from 'react';
 
 import './style.css';
 
-// ChartState interface
-interface ChartState {
-  mobilePhones: number;
-  cameras: number;
-  laptops: number;
-  chairs: number;
-  tables: number;
-  wardrobes: number;
-  jeans: number;
-  shirts: number;
-  shoes: number;
+const CHART_FIELDS = ['mobilePhones', 'cameras', 'laptops', 'chairs', 'tables', 'wardrobes', 'jeans', 'shirts', 'shoes'] as const;
+type ChartField = typeof CHART_FIELDS[number];
+type ChartValues = Record<ChartField, number>;
+
+// '' lets a field be cleared while typing; values become numbers when saved
+interface ChartState extends Record<ChartField, number | ''> {
+  errorMessage: string;
 }
 
-const backendAPI = process.env.CHARTS_BACKEND_API_URL || 'http://localhost:3000';
+const backendAPI = process.env.CHARTS_BACKEND_API_URL;
 
 // ChartData Props
 export type ChartDataProps = { user?: any; getAuthToken: () => Promise<string> };
@@ -36,7 +32,8 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
       wardrobes: 0,
       jeans: 0,
       shirts: 0,
-      shoes: 0
+      shoes: 0,
+      errorMessage: ''
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -50,60 +47,59 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
     return { Authorization: `Bearer ${token}` };
   }
 
-  // Get ChartData and update the state
+  // Get ChartData and update the state. The API derives the user from the token.
   async getChartsData() {
-
-    // Getting ChartData from API. The API derives the user from the token.
     try {
-      const res = await axios.get(`${backendAPI}/charts`, { headers: await this.authHeader() });
-      const { data, status } = await res;
+      const { data, status } = await axios.get(`${backendAPI}/charts`, { headers: await this.authHeader() });
       if (status === 200) {
-        const chartFields = { ...data };
-        delete chartFields.userId; // table key, not part of the form
-        this.setState(chartFields);
+        const values: Partial<ChartValues> = {};
+        CHART_FIELDS.forEach((field) => {
+          // Number() also reads rows saved as strings before values were stored as numbers
+          const value = Number(data[field]);
+          if (Number.isFinite(value)) {
+            values[field] = value;
+          }
+        });
+        this.setState((state) => ({ ...state, ...values, errorMessage: '' }));
       }
     } catch (err) {
-      console.log('Something went wrong!');
-
+      console.error('Failed to load charts data', err);
+      this.setState({ errorMessage: 'Could not load your saved data.' });
     }
   }
 
+  chartValues(): ChartValues {
+    return Object.fromEntries(CHART_FIELDS.map((field) => [field, Number(this.state[field]) || 0])) as ChartValues;
+  }
+
   // Persist chart data to the database using API
-  async updateChartsData() {
-    if (this.props.user) {
-      await axios.post(`${backendAPI}/charts`, this.state, { headers: await this.authHeader() });
-    } else {
-      alert('Not a vaild user!');
-    }
+  async updateChartsData(values: ChartValues) {
+    await axios.post(`${backendAPI}/charts`, values, { headers: await this.authHeader() });
   }
 
   // Called immediately after a component is mounted
   componentDidMount() {
-    if (this.props.user) {
-      this.getChartsData().then(() => {}).catch((err) => {});
-    }
+    void this.getChartsData();
   }
 
   saveData(event) {
-    // Creating Custom Event
-    const chartUpdateEvent = new CustomEvent('CHARTS_UPDATE_EVENT', { detail: this.state });
-
-    this.updateChartsData().then(() => {
-      // Dispatching Event
-      window.dispatchEvent(chartUpdateEvent);
-    }).catch((err) => {});
-
     event.preventDefault();
+    const values = this.chartValues();
+
+    this.updateChartsData(values).then(() => {
+      this.setState({ errorMessage: '' });
+      // Tells the Angular app to refresh its charts
+      window.dispatchEvent(new CustomEvent('CHARTS_UPDATE_EVENT', { detail: values }));
+    }).catch((err) => {
+      console.error('Failed to save charts data', err);
+      this.setState({ errorMessage: 'Could not save the chart data. Please try again.' });
+    });
   }
 
   // Trigged when change event is detected on the input box
   handleChange(event) {
     const { name, value } = event.target;
-
-    const newChartState: ChartState = this.state;
-    newChartState[name] = value;
-
-    this.setState(newChartState);
+    this.setState({ [name]: value === '' ? '' : Number(value) } as Pick<ChartState, ChartField>);
   }
 
   // Renders the HTML code
@@ -116,50 +112,53 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
           <label><MDBTypography variant='h6'>Electronics</MDBTypography></label>
           <MDBRow>
             <MDBInputGroup className='mb-3' textBefore='Mobile Phones'>
-              <input className='form-control' type='number' aria-label="Mobile Phones" name="mobilePhones" value={this.state.mobilePhones} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Mobile Phones" name="mobilePhones" value={this.state.mobilePhones} onChange={this.handleChange} />
             </MDBInputGroup>
 
             <MDBInputGroup className='mb-3' textBefore='Cameras'>
-              <input className='form-control' type='number' aria-label="Cameras" name="cameras" value={this.state.cameras} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Cameras" name="cameras" value={this.state.cameras} onChange={this.handleChange} />
             </MDBInputGroup>
 
             <MDBInputGroup className='mb-3' textBefore='Laptops'>
-              <input className='form-control' type='number' aria-label="Laptops" name="laptops" value={this.state.laptops} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Laptops" name="laptops" value={this.state.laptops} onChange={this.handleChange} />
             </MDBInputGroup>
           </MDBRow>
 
           <label><MDBTypography variant='h6'>Furnitures</MDBTypography></label>
           <MDBRow>
             <MDBInputGroup className='mb-3' textBefore='Chairs'>
-              <input className='form-control' type='number' aria-label="Chairs" name="chairs" value={this.state.chairs} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Chairs" name="chairs" value={this.state.chairs} onChange={this.handleChange} />
             </MDBInputGroup>
 
             <MDBInputGroup className='mb-3' textBefore='Tables'>
-              <input className='form-control' type='number' aria-label="Tables" name="tables" value={this.state.tables} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Tables" name="tables" value={this.state.tables} onChange={this.handleChange} />
             </MDBInputGroup>
 
             <MDBInputGroup className='mb-3' textBefore='Wardrobes'>
-              <input className='form-control' type='number' aria-label="Wardrobes" name="wardrobes" value={this.state.wardrobes} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Wardrobes" name="wardrobes" value={this.state.wardrobes} onChange={this.handleChange} />
             </MDBInputGroup>
           </MDBRow>
 
           <label><MDBTypography variant='h6'>Apparels</MDBTypography></label>
           <MDBRow>
             <MDBInputGroup className='mb-3' textBefore='Jeans'>
-              <input className='form-control' type='number' aria-label="Jeans" name="jeans" value={this.state.jeans} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Jeans" name="jeans" value={this.state.jeans} onChange={this.handleChange} />
             </MDBInputGroup>
 
             <MDBInputGroup className='mb-3' textBefore='Shirts'>
-              <input className='form-control' type='number' aria-label="Shirts" name="shirts" value={this.state.shirts} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Shirts" name="shirts" value={this.state.shirts} onChange={this.handleChange} />
             </MDBInputGroup>
             <MDBInputGroup className='mb-3' textBefore='shoes'>
-              <input className='form-control' type='number' aria-label="Shoes" name="shoes" value={this.state.shoes} onChange={this.handleChange} />
+              <input className='form-control' type='number' min='0' aria-label="Shoes" name="shoes" value={this.state.shoes} onChange={this.handleChange} />
             </MDBInputGroup>
           </MDBRow>
 
           <div className="text-center submitButton">
             <button type="button" className="btn btn-primary" onClick={this.saveData}>Update Chart</button>
           </div>
+          {this.state.errorMessage && (
+            <div className="text-danger text-center mt-2" role="alert">{this.state.errorMessage}</div>
+          )}
         </form>
       </div></>
     );

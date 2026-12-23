@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { EChartsOption } from 'echarts';
 
 // Cognito id token getter provided by the container app
@@ -13,8 +13,9 @@ import { eChartOption } from './echarts-config/options';
 import { EChartsInitOptions } from './interface/echartInitOptions';
 import { InventoryStats } from './interface/inventoryStats';
 
+// Set by webpack DefinePlugin; defaults to http://localhost:3000 outside production builds
 declare const CHARTS_BACKEND_API_URL: string;
-const backendAPI = CHARTS_BACKEND_API_URL || 'http://localhost:3000';
+const backendAPI = CHARTS_BACKEND_API_URL;
 
 @Component({
   selector: 'app-root',
@@ -25,43 +26,59 @@ const backendAPI = CHARTS_BACKEND_API_URL || 'http://localhost:3000';
   styleUrls: ['./app.component.scss']
 })
 
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   title = 'angular-charts-app';
 
   initOpts: EChartsInitOptions = initOptions;
   options: EChartsOption = eChartOption;
   mergeOptions = {};
 
+  private destroyed = false;
+
   constructor(private http : HttpClient, @Inject(AUTH_TOKEN_PROVIDER) private getAuthToken: AuthTokenProvider) {}
+
+  private readonly onChartsUpdate = () => {
+    this.updateChartsData().catch(err => console.error(err));
+  };
 
   // The API derives the user from the token, so no user identifier is sent
   async updateChartsData() {
     const token = await this.getAuthToken();
 
+    // Sign-out can destroy the app while the token is being fetched
+    if (this.destroyed) {
+      return;
+    }
+
     this.http.get(`${backendAPI}/charts`, { headers: { Authorization: `Bearer ${token}` } })
-      .subscribe(Response => {
-        const API_Response: any = Response;
+      .subscribe({
+        next: (Response) => {
+          const API_Response: any = Response;
 
-        if (Response && API_Response) {
+          if (Response && API_Response) {
 
-          // Formating data according to Charts
-          const formatedData: Object = this.formatData(API_Response);
+            // Formating data according to Charts
+            const formatedData: Object = this.formatData(API_Response);
 
-          // Updating Charts
-          this.mergeOptions = formatedData;
-        }
+            // Updating Charts
+            this.mergeOptions = formatedData;
+          }
+        },
+        error: (err) => console.error('Failed to load charts data', err)
       });
   }
 
   ngOnInit() {
-    this.updateChartsData().catch(err => console.error(err));
+    this.onChartsUpdate();
 
-    // Added a event listener to update the charts based on the data received on the 'CHARTS_UPDATE_EVENT' event
-    window.addEventListener('CHARTS_UPDATE_EVENT', (customEvent: any) => {
-      this.updateChartsData().catch(err => console.error(err));
-    }, {
-      passive: true
-    });
+    // Refresh the charts whenever the React app saves new data
+    window.addEventListener('CHARTS_UPDATE_EVENT', this.onChartsUpdate, { passive: true });
+  }
+
+  // The listener is on window, so it outlives the component unless removed
+  ngOnDestroy() {
+    this.destroyed = true;
+    window.removeEventListener('CHARTS_UPDATE_EVENT', this.onChartsUpdate);
   }
 
   formatData(inventoryStats: InventoryStats): Object {

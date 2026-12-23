@@ -67,7 +67,22 @@ module.exports = {
     }),
     sharedMappings.getPlugin(),
     new webpack.DefinePlugin({
-      'CHARTS_BACKEND_API_URL': JSON.stringify(`${process.env.CHARTS_BACKEND_API}`),
-    })
+      'CHARTS_BACKEND_API_URL': JSON.stringify(process.env.CHARTS_BACKEND_API || 'http://localhost:3000'),
+    }),
+    requireEnvInProduction(['CHARTS_BACKEND_API'])
   ],
 };
+
+// Production builds must not silently call localhost
+function requireEnvInProduction(names) {
+  return {
+    apply(compiler) {
+      compiler.hooks.thisCompilation.tap('RequireEnvInProduction', (compilation) => {
+        const missing = names.filter((name) => !process.env[name]);
+        if (compiler.options.mode === 'production' && missing.length > 0) {
+          compilation.errors.push(new webpack.WebpackError(`Set ${missing.join(', ')} for production builds (e.g. CHARTS_BACKEND_API=http://localhost:3000 for a local build)`));
+        }
+      });
+    }
+  };
+}

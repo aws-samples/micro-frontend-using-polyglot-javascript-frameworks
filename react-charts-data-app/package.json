@@ -14,7 +14,8 @@
     "clean": "rm -rf node_modules build",
     "build": "npm run lint && webpack --mode production",
     "build:dev": "npm run lint &&  webpack --mode development",
-    "lint": "eslint . --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "build:start": "cd build && PORT=8081 npx serve",
     "start": "npm run lint && npx kill-port 8081 && webpack serve --mode development",
     "start:live": "npm run lint && npx kill-port 8081 && webpack serve --mode development --live-reload --hot"

@@ -5,7 +5,8 @@
     "clean": "rm -rf node_modules dist",
     "start": "npm run lint && npx kill-port 8082 && ng serve",
     "build": "npm run lint && ng build",
-    "lint": "eslint . --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "watch": "ng build --watch --configuration development",
     "run:all": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js"
   },
