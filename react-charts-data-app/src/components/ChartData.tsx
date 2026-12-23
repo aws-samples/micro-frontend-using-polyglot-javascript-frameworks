@@ -87,7 +87,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
   saveData(event) {
     // Creating Custom Event
     const chartUpdateEvent = new CustomEvent('CHARTS_UPDATE_EVENT', { detail: this.state });
-    
+
     this.updateChartsData().then(() => {
       // Dispatching Event
       window.dispatchEvent(chartUpdateEvent);

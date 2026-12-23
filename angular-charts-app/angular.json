@@ -18,7 +18,7 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "ngx-build-plus:browser",
+          "builder": "@angular-builders/custom-webpack:browser",
           "options": {
             "outputPath": "dist/",
             "index": "src/index.html",
@@ -32,8 +32,10 @@
             ],
             "styles": [],
             "scripts": [],
-            "extraWebpackConfig": "webpack.config.js",
-            "commonChunk": false
+            "commonChunk": false,
+            "customWebpackConfig": {
+              "path": "webpack.config.js"
+            }
           },
           "configurations": {
             "production": {
@@ -49,8 +51,7 @@
                   "maximumError": "4kb"
                 }
               ],
-              "outputHashing": "all",
-              "extraWebpackConfig": "webpack.config.js"
+              "outputHashing": "all"
             },
             "development": {
               "buildOptimizer": false,
@@ -64,28 +65,25 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "ngx-build-plus:dev-server",
+          "builder": "@angular-builders/custom-webpack:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "angular-charts-app:build:production",
-              "extraWebpackConfig": "webpack.config.js"
+              "buildTarget": "angular-charts-app:build:production"
             },
             "development": {
-              "browserTarget": "angular-charts-app:build:development"
+              "buildTarget": "angular-charts-app:build:development"
             }
           },
           "defaultConfiguration": "development",
           "options": {
             "port": 8082,
-            "publicHost": "http://localhost:8082",
-            "extraWebpackConfig": "webpack.config.js"
+            "publicHost": "http://localhost:8082"
           }
         },
         "extract-i18n": {
-          "builder": "ngx-build-plus:extract-i18n",
+          "builder": "@angular-builders/custom-webpack:extract-i18n",
           "options": {
-            "browserTarget": "angular-charts-app:build",
-            "extraWebpackConfig": "webpack.config.js"
+            "buildTarget": "angular-charts-app:build"
           }
         }
       }

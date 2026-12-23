@@ -1,9 +1,10 @@
 import {
-  AmplifyProvider,
   Authenticator,
+  ThemeProvider,
   withAuthenticator
 } from '@aws-amplify/ui-react';
-import { Amplify, Auth } from 'aws-amplify';
+import { Amplify } from 'aws-amplify';
+import { fetchAuthSession } from 'aws-amplify/auth';
 import React, { Suspense } from 'react';
 
 // Importing Components
@@ -16,14 +17,17 @@ Amplify.configure(awsconfig);
 
 // Called per request so Amplify refreshes an expired id token
 const getAuthToken = async (): Promise<string> => {
-  const session = await Auth.currentSession();
-  return session.getIdToken().getJwtToken();
+  const { tokens } = await fetchAuthSession();
+  if (!tokens?.idToken) {
+    throw new Error('No Cognito id token: the user is not signed in');
+  }
+  return tokens.idToken.toString();
 };
 
 class App extends React.Component {
   render() {
     return (
-      <AmplifyProvider>
+      <ThemeProvider>
         <Authenticator>
           {({ signOut, user }) => (
             <div>
@@ -38,7 +42,7 @@ class App extends React.Component {
             </div>
           )}
         </Authenticator>
-      </AmplifyProvider>
+      </ThemeProvider>
     );
   }
 }

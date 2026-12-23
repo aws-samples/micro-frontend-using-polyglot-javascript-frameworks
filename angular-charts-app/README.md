@@ -24,7 +24,7 @@ cd micro-frontend-using-polyglot-javascript-frameworks/angular-charts-app
 #### Step 2: Install Dependencies 
 
 ```console
-npm install
+npm ci
 ```
 
 ### Step 3: Initialize AWS Amplify

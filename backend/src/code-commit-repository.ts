@@ -4,7 +4,7 @@ import * as codecommit from 'aws-cdk-lib/aws-codecommit';
 import { Asset } from 'aws-cdk-lib/aws-s3-assets';
 
 // The first commit must match a clean clone, so local install, build and Amplify output stays out
-const LOCAL_ONLY_FILES = ['node_modules', 'package-lock.json', 'build', 'dist', '.angular', 'amplify', 'aws-exports.js', 'amplifyconfiguration.json'];
+const LOCAL_ONLY_FILES = ['node_modules', 'build', 'dist', '.angular', 'amplify', 'aws-exports.js', 'amplifyconfiguration.json'];
 
 interface CodeRepositoryStackProps extends StackProps {
     stackName?: string,

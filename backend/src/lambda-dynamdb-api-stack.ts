@@ -33,7 +33,7 @@ export class LambdaDynamoDBApiStack extends Stack {
 
     // AWS Lambda Function to do operations on Charts Data 
     this.lambdaFunction = new lambda.Function(this, `${this.stackName}-lambda`, {
-      runtime: lambda.Runtime.NODEJS_16_X,                 // execution environment
+      runtime: lambda.Runtime.NODEJS_26_X,                 // execution environment
       code: lambda.Code.fromAsset(join(__dirname, '../lambda-compiled-code')),  // code loaded from "lambda" directory
       handler: 'index.handler',                                                             // file is "index", function is "handler"
       environment: {                                                        // Envirnment Variables
@@ -85,8 +85,8 @@ export class LambdaDynamoDBApiStack extends Stack {
       }
     });
 
-    // Granting rights to Lambda function to perform read and write operations on DynamoDB
-    dynamoTable.grantReadWriteData(this.lambdaFunction);
+    // Only the item-level calls the handler makes; no Scan, Query, Delete or batch access
+    dynamoTable.grant(this.lambdaFunction, 'dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem');
 
      // Exports GraphQL API URL Endpoint
     new CfnOutput(this, 'APIGatewayURL', {

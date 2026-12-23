@@ -4,18 +4,18 @@
     "description": "Lambda function to get data from Charts table",
     "private": true,
     "scripts": {
-        "build": "esbuild index.ts --bundle --minify --sourcemap --platform=node --target=es2020 --outdir=./dist/"
+        "build": "esbuild index.ts --bundle --minify --sourcemap --platform=node --target=node26 --outdir=./dist/"
     },
     "devDependencies": {
-        "@types/aws-lambda": "^8.10.114",
-        "@types/express": "^4.17.17",
-        "@types/node": "*",
-        "esbuild": "^0.17.18"
+        "@types/aws-lambda": "^8.10.166",
+        "@types/express": "^5.0.6",
+        "@types/node": "^26.6.12",
+        "esbuild": "^0.28.2"
     },
     "dependencies": {
-        "aws-lambda": "^1.0.7",
-        "aws-sdk": "*",
-        "express": "^4.18.2",
-        "serverless-http": "^3.2.0"
+        "@aws-sdk/client-dynamodb": "^3.1194.0",
+        "@aws-sdk/lib-dynamodb": "^3.1194.0",
+        "express": "^5.3.0",
+        "serverless-http": "^4.0.0"
     }
 }

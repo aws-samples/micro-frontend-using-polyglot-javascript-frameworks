@@ -1,6 +1,6 @@
 import 'zone.js';
 import { enableProdMode } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { platformBrowser } from '@angular/platform-browser';
 
 import { AppModule } from './app/app.module';
 import { AUTH_TOKEN_PROVIDER, AuthTokenProvider } from './app/auth-token-provider';
@@ -12,7 +12,7 @@ interface AuthDetails {
 };
 
 const mount = (authDetails: AuthDetails) => {
-  platformBrowserDynamic([{ provide: AUTH_TOKEN_PROVIDER, useValue: authDetails.getAuthToken }])
+  platformBrowser([{ provide: AUTH_TOKEN_PROVIDER, useValue: authDetails.getAuthToken }])
     .bootstrapModule(AppModule)
     .catch(err => console.error(err));
 };

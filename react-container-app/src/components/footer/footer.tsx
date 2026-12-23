@@ -78,7 +78,7 @@ class Footer extends React.Component {
             <div className='text-center p-2 text-black' style={{ backgroundColor: 'rgba(0, 0, 0, 0)' }}>
               © 2023 Copyright:
               <a className='website-link text-black' href='#!'>
-              ChartApp.com
+                ChartApp.com
               </a>
             </div>
           </section>

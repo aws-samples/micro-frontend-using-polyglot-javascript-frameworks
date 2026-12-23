@@ -3,6 +3,7 @@ const {container, DefinePlugin} = require('webpack');
 const path = require('path');
 const zlib = require('zlib');
 const CompressionPlugin = require("compression-webpack-plugin");
+const MinimizerPlugin = require('minimizer-webpack-plugin');
 const deps = require("./package.json").dependencies;
 
 module.exports = {
@@ -20,6 +21,8 @@ module.exports = {
     },
     optimization: {
         minimize: true,
+        // webpack 5.112+ default minifier breaks React 19's production build (blank page), so use Terser
+        minimizer: [new MinimizerPlugin()],
     },
     module: {
         rules: [
@@ -35,7 +38,7 @@ module.exports = {
             {
                 test: /\.(png|svg|jpg|jpeg|gif|ico)$/,
                 exclude: /node_modules/,
-                use: ['file-loader']
+                type: 'asset/resource'
             }
         ]
     },

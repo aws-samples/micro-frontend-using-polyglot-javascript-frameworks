@@ -1,17 +1,19 @@
-import { Handler } from 'aws-lambda';
+import type { Handler } from 'aws-lambda';
 import serverless from 'serverless-http';
 import express from 'express';
-import * as AWS from 'aws-sdk';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 
 // Using the helper functions
 import * as helpers from './helper';
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Creating AWS DynamoDB client
-const dynamo = new AWS.DynamoDB.DocumentClient();
+const dynamo = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
 // Browser origins allowed to read the API response, set by the CDK stack
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
@@ -31,13 +33,14 @@ function setCorsHeaders(req: express.Request, res: express.Response) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
 }
 
+type AuthorizedRequest = express.Request & {
+  requestContext?: { authorizer?: { claims?: { sub?: string } } };
+};
+
 // The caller identity comes from the Cognito authorizer, never from the request path or body.
 // serverless-http copies event.requestContext onto the express request.
 function getUserId(req: express.Request): string | undefined {
-  const requestContext = (req as any).requestContext;
-  return requestContext && requestContext.authorizer && requestContext.authorizer.claims
-    ? requestContext.authorizer.claims.sub
-    : undefined;
+  return (req as AuthorizedRequest).requestContext?.authorizer?.claims?.sub;
 }
 
 // Get API
@@ -58,7 +61,7 @@ app.get('/charts', async (req, res) => {
 
    try {
        // Getting chart data from DynamoDB
-       const result = await dynamo.get(findQueryParams).promise();
+       const result = await dynamo.send(new GetCommand(findQueryParams));
       
        // Returning result if Item is found
        if(result.Item){
@@ -87,7 +90,8 @@ app.post('/charts', async (req, res) => {
     }
 
     // Fetching body from the API request. Any userId in the body is ignored.
-    let chartsData = typeof req.body == 'object' ? req.body : JSON.parse(req.body);
+    // Express 5 leaves req.body undefined when no body parser matched.
+    const chartsData = req.body ?? {};
 
     // Setting up DynamoDB Query parameters
     const findQueryParams = helpers.getChartsDataQuery(userId)
@@ -98,13 +102,13 @@ app.post('/charts', async (req, res) => {
     try {
 
       // Checking if the chart data exists for the user
-      let data = await dynamo.get(findQueryParams).promise();
+      const data = await dynamo.send(new GetCommand(findQueryParams));
       
       // Updating the charts data if data is found
       if(data.Item) {
-        await dynamo.update(updateQueryParams).promise();
+        await dynamo.send(new UpdateCommand(updateQueryParams));
       } else {  // Creating the charts data if data is not found
-        await dynamo.put(helpers.createChartsDataQuery(userId, chartsData)).promise();
+        await dynamo.send(new PutCommand(helpers.createChartsDataQuery(userId, chartsData)));
       }
 
       // Returning success message
@@ -115,5 +119,25 @@ app.post('/charts', async (req, res) => {
       res.status(500).send('Something went wrong!')
     }
 })
+
+// Replaces Express's default error page, which includes the stack trace (e.g. on malformed JSON)
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
+  // Body parser errors run before the routes, so CORS headers are not set yet
+  setCorsHeaders(req, res);
+
+  const status = (err as { status?: number }).status;
+  if (status && status >= 400 && status < 500) {
+    res.status(status).json({ message: 'Bad request' });
+    return;
+  }
+
+  console.error('Unhandled error', err);
+  res.status(500).json({ message: 'Something went wrong!' });
+});
 
 export const handler: Handler = serverless(app)

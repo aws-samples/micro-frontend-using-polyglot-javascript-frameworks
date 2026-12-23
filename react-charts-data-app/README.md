@@ -24,7 +24,7 @@ cd micro-frontend-using-polyglot-javascript-frameworks/react-charts-data-app
 #### Step 2: Install Dependencies 
 
 ```console
-npm install
+npm ci
 ```
 
 ### Step 3: Initialize AWS Amplify

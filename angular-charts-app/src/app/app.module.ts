@@ -1,5 +1,5 @@
-import { HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { AppComponent } from './components/app.component';
@@ -12,10 +12,13 @@ import { AppComponent } from './components/app.component';
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
     }),
-    BrowserModule,
-    HttpClientModule
+    BrowserModule
   ],
-  providers: [],
+  providers: [
+    // Angular 21+ defaults to zoneless; chart updates rely on zone.js change detection
+    provideZoneChangeDetection(),
+    provideHttpClient()
+  ],
   bootstrap: [AppComponent]
 })
 

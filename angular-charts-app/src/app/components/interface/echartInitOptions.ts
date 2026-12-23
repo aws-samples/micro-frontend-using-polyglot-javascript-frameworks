@@ -1,5 +1,5 @@
 export interface EChartsInitOptions {
-  renderer: string;
+  renderer: 'canvas' | 'svg';
   width: number;
   height: number;
 }

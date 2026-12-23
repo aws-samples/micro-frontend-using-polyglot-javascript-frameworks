@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
 import { EChartsOption } from 'echarts';
 
 // Cognito id token getter provided by the container app
@@ -18,6 +18,9 @@ const backendAPI = CHARTS_BACKEND_API_URL || 'http://localhost:3000';
 
 @Component({
   selector: 'app-root',
+  standalone: false,
+  // Angular 22 defaults to OnPush; mergeOptions is set from an HTTP callback
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })

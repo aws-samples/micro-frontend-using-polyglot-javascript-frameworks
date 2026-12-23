@@ -75,8 +75,10 @@ cd micro-frontend-using-polyglot-javascript-frameworks/backend
 #### Step 2: Install Dependencies 
 
 ```console
-npm install
+npm ci
 ```
+
+`npm ci` installs the exact versions in `package-lock.json`. The Lambda pipeline builds `lambda/` on its own from `lambda/package-lock.json`, so after changing `lambda/package.json` run `npm run lock:lambda` to update that lockfile.
 
 #### Step 3: Compile Lambda function code (TypeScript to Javascript) 
 
@@ -99,7 +101,7 @@ cdk bootstrap -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=http://loca
 Pass the Cognito user pool id and the browser origins allowed to call the API. The React Container App domain is only known after its hosting step, so use the local container origin for now and run the same command again with the real domain once the Container App is deployed.
 
 ```console
-npx eslint
+npm run lint
 npx cdk deploy --all --outputs-file ./cdk-outputs.json -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=http://localhost:8080
 ```
 

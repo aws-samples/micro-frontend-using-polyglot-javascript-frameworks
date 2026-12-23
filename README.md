@@ -187,11 +187,11 @@ Backend infrastructure code is automated using AWS Cloud Development Kit (AWS CD
 
 Name | Version |
 |-----------------------|----------------------------------|
-| [NodeJS](https://nodejs.org/en/download) | 16.17.0 |
-| [Typescript](https://www.typescriptlang.org/download) | 4.8.4 |
-| [ReactJS](https://react-cn.github.io/react/downloads.html) | 18.2.0 |
-| [Angular](https://angular.io/guide/setup-local) | 15.2.0 |
-| [CDK CLI](https://www.npmjs.com/package/cdk) | 2.92.0 |
+| [NodeJS](https://nodejs.org/en/download) | 26.x LTS |
+| [Typescript](https://www.typescriptlang.org/download) | 6.0 |
+| [ReactJS](https://react.dev/) | 19.3 |
+| [Angular](https://angular.dev/tools/cli/setup-local) | 22.3 |
+| [CDK CLI](https://www.npmjs.com/package/aws-cdk) | 2.1151 |
 | [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) | 2.7.35 |
 | [AMPLIFY CLI](https://docs.amplify.aws/cli/start/install/) | 10.7.1 |
 

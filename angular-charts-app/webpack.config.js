@@ -4,6 +4,28 @@ const path = require("path");
 const webpack = require("webpack");
 const share = mf.share;
 
+// Angular's license-webpack-plugin 4.0.2 crashes on webpack 5.112+ shared-module ids ("name@version|path")
+patchLicenseWebpackPlugin();
+
+function patchLicenseWebpackPlugin() {
+  let iteratorPath;
+  try {
+    iteratorPath = require.resolve('license-webpack-plugin/dist/WebpackInnerModuleIterator', {
+      paths: [path.dirname(require.resolve('@angular-devkit/build-angular/package.json'))]
+    });
+  } catch {
+    return;
+  }
+  const { WebpackInnerModuleIterator } = require(iteratorPath);
+  const getActualFilename = WebpackInnerModuleIterator.prototype.getActualFilename;
+  WebpackInnerModuleIterator.prototype.getActualFilename = function (filename) {
+    if (typeof filename === 'string' && filename.startsWith('provide module') && !filename.includes('=')) {
+      return filename.slice(filename.lastIndexOf('|') + 1);
+    }
+    return getActualFilename.call(this, filename);
+  };
+}
+
 const sharedMappings = new mf.SharedMappings();
 sharedMappings.register(
   path.join(__dirname, 'tsconfig.json'),
