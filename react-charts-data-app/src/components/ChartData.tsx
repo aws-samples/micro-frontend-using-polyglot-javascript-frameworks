@@ -11,6 +11,9 @@ type ChartValues = Record<ChartField, number>;
 // '' lets a field be cleared while typing; values become numbers when saved
 interface ChartState extends Record<ChartField, number | ''> {
   errorMessage: string;
+  // Editing before the saved values arrive would save zeros over them
+  loaded: boolean;
+  saving: boolean;
 }
 
 const backendAPI = process.env.CHARTS_BACKEND_API_URL;
@@ -33,7 +36,9 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
       jeans: 0,
       shirts: 0,
       shoes: 0,
-      errorMessage: ''
+      errorMessage: '',
+      loaded: false,
+      saving: false
     };
 
     this.handleChange = this.handleChange.bind(this);
@@ -51,8 +56,8 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
   async getChartsData() {
     try {
       const { data, status } = await axios.get(`${backendAPI}/charts`, { headers: await this.authHeader() });
+      const values: Partial<ChartValues> = {};
       if (status === 200) {
-        const values: Partial<ChartValues> = {};
         CHART_FIELDS.forEach((field) => {
           // Number() also reads rows saved as strings before values were stored as numbers
           const value = Number(data[field]);
@@ -60,11 +65,12 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
             values[field] = value;
           }
         });
-        this.setState((state) => ({ ...state, ...values, errorMessage: '' }));
       }
+      // 204 means no saved data yet, so the defaults are the right starting point
+      this.setState((state) => ({ ...state, ...values, errorMessage: '', loaded: true }));
     } catch (err) {
       console.error('Failed to load charts data', err);
-      this.setState({ errorMessage: 'Could not load your saved data.' });
+      this.setState({ errorMessage: 'Could not load your saved data. Reload the page to try again.' });
     }
   }
 
@@ -84,15 +90,19 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
 
   saveData(event) {
     event.preventDefault();
+    if (!this.state.loaded || this.state.saving) {
+      return;
+    }
     const values = this.chartValues();
+    this.setState({ saving: true });
 
     this.updateChartsData(values).then(() => {
-      this.setState({ errorMessage: '' });
+      this.setState({ errorMessage: '', saving: false });
       // Tells the Angular app to refresh its charts
       window.dispatchEvent(new CustomEvent('CHARTS_UPDATE_EVENT', { detail: values }));
     }).catch((err) => {
       console.error('Failed to save charts data', err);
-      this.setState({ errorMessage: 'Could not save the chart data. Please try again.' });
+      this.setState({ errorMessage: 'Could not save the chart data. Please try again.', saving: false });
     });
   }
 
@@ -108,54 +118,56 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
       <><div className='chartsDataApp'>
         <h5 className="text-center chartsDataAppText">Product Categories Data </h5>
         <form className="chartsDataAppForm">
+          <fieldset disabled={!this.state.loaded || this.state.saving}>
 
-          <label><MDBTypography variant='h6'>Electronics</MDBTypography></label>
-          <MDBRow>
-            <MDBInputGroup className='mb-3' textBefore='Mobile Phones'>
-              <input className='form-control' type='number' min='0' aria-label="Mobile Phones" name="mobilePhones" value={this.state.mobilePhones} onChange={this.handleChange} />
-            </MDBInputGroup>
+            <label><MDBTypography variant='h6'>Electronics</MDBTypography></label>
+            <MDBRow>
+              <MDBInputGroup className='mb-3' textBefore='Mobile Phones'>
+                <input className='form-control' type='number' min='0' aria-label="Mobile Phones" name="mobilePhones" value={this.state.mobilePhones} onChange={this.handleChange} />
+              </MDBInputGroup>
 
-            <MDBInputGroup className='mb-3' textBefore='Cameras'>
-              <input className='form-control' type='number' min='0' aria-label="Cameras" name="cameras" value={this.state.cameras} onChange={this.handleChange} />
-            </MDBInputGroup>
+              <MDBInputGroup className='mb-3' textBefore='Cameras'>
+                <input className='form-control' type='number' min='0' aria-label="Cameras" name="cameras" value={this.state.cameras} onChange={this.handleChange} />
+              </MDBInputGroup>
 
-            <MDBInputGroup className='mb-3' textBefore='Laptops'>
-              <input className='form-control' type='number' min='0' aria-label="Laptops" name="laptops" value={this.state.laptops} onChange={this.handleChange} />
-            </MDBInputGroup>
-          </MDBRow>
+              <MDBInputGroup className='mb-3' textBefore='Laptops'>
+                <input className='form-control' type='number' min='0' aria-label="Laptops" name="laptops" value={this.state.laptops} onChange={this.handleChange} />
+              </MDBInputGroup>
+            </MDBRow>
 
-          <label><MDBTypography variant='h6'>Furniture</MDBTypography></label>
-          <MDBRow>
-            <MDBInputGroup className='mb-3' textBefore='Chairs'>
-              <input className='form-control' type='number' min='0' aria-label="Chairs" name="chairs" value={this.state.chairs} onChange={this.handleChange} />
-            </MDBInputGroup>
+            <label><MDBTypography variant='h6'>Furniture</MDBTypography></label>
+            <MDBRow>
+              <MDBInputGroup className='mb-3' textBefore='Chairs'>
+                <input className='form-control' type='number' min='0' aria-label="Chairs" name="chairs" value={this.state.chairs} onChange={this.handleChange} />
+              </MDBInputGroup>
 
-            <MDBInputGroup className='mb-3' textBefore='Tables'>
-              <input className='form-control' type='number' min='0' aria-label="Tables" name="tables" value={this.state.tables} onChange={this.handleChange} />
-            </MDBInputGroup>
+              <MDBInputGroup className='mb-3' textBefore='Tables'>
+                <input className='form-control' type='number' min='0' aria-label="Tables" name="tables" value={this.state.tables} onChange={this.handleChange} />
+              </MDBInputGroup>
 
-            <MDBInputGroup className='mb-3' textBefore='Wardrobes'>
-              <input className='form-control' type='number' min='0' aria-label="Wardrobes" name="wardrobes" value={this.state.wardrobes} onChange={this.handleChange} />
-            </MDBInputGroup>
-          </MDBRow>
+              <MDBInputGroup className='mb-3' textBefore='Wardrobes'>
+                <input className='form-control' type='number' min='0' aria-label="Wardrobes" name="wardrobes" value={this.state.wardrobes} onChange={this.handleChange} />
+              </MDBInputGroup>
+            </MDBRow>
 
-          <label><MDBTypography variant='h6'>Apparel</MDBTypography></label>
-          <MDBRow>
-            <MDBInputGroup className='mb-3' textBefore='Jeans'>
-              <input className='form-control' type='number' min='0' aria-label="Jeans" name="jeans" value={this.state.jeans} onChange={this.handleChange} />
-            </MDBInputGroup>
+            <label><MDBTypography variant='h6'>Apparel</MDBTypography></label>
+            <MDBRow>
+              <MDBInputGroup className='mb-3' textBefore='Jeans'>
+                <input className='form-control' type='number' min='0' aria-label="Jeans" name="jeans" value={this.state.jeans} onChange={this.handleChange} />
+              </MDBInputGroup>
 
-            <MDBInputGroup className='mb-3' textBefore='Shirts'>
-              <input className='form-control' type='number' min='0' aria-label="Shirts" name="shirts" value={this.state.shirts} onChange={this.handleChange} />
-            </MDBInputGroup>
-            <MDBInputGroup className='mb-3' textBefore='Shoes'>
-              <input className='form-control' type='number' min='0' aria-label="Shoes" name="shoes" value={this.state.shoes} onChange={this.handleChange} />
-            </MDBInputGroup>
-          </MDBRow>
+              <MDBInputGroup className='mb-3' textBefore='Shirts'>
+                <input className='form-control' type='number' min='0' aria-label="Shirts" name="shirts" value={this.state.shirts} onChange={this.handleChange} />
+              </MDBInputGroup>
+              <MDBInputGroup className='mb-3' textBefore='Shoes'>
+                <input className='form-control' type='number' min='0' aria-label="Shoes" name="shoes" value={this.state.shoes} onChange={this.handleChange} />
+              </MDBInputGroup>
+            </MDBRow>
 
-          <div className="text-center submitButton">
-            <button type="button" className="btn btn-primary" onClick={this.saveData}>Update Chart</button>
-          </div>
+            <div className="text-center submitButton">
+              <button type="button" className="btn btn-primary" onClick={this.saveData}>Update Chart</button>
+            </div>
+          </fieldset>
           {this.state.errorMessage && (
             <div className="text-danger text-center mt-2" role="alert">{this.state.errorMessage}</div>
           )}

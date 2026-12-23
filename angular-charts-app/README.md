@@ -63,7 +63,7 @@ Select *microfrontend-angular-charts-app* repository from the drop down and sele
 
 - Select *Environment* as **Dev** from the drop down
 - Select an existing service role or create a new one so Amplify Hosting may access your resources.
-- Click on *Advanced settings* drop down and set the environment variable **CHARTS_BACKEND_API** (Copy the value of ***APIGatewayURL***) *[(can get from Step 3 in the backend app deployment)](../backend/README.md)*)
+- Click on *Advanced settings* drop down and set the environment variable **CHARTS_BACKEND_API** (Copy the value of ***APIGatewayURL***) *[(can get from Step 6 in the backend app deployment)](../backend/README.md)*)
 
 ![angular-amplify-build-setting-1](../additional-assets/angular-amplify-build-setting-1.png)
 ![angular-amplify-build-setting-2](../additional-assets/angular-amplify-build-setting-2.png)

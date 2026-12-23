@@ -90,6 +90,13 @@ export class LambdaDynamoDBApiStack extends Stack {
       }
     });
 
+    this.restAPI.addGatewayResponse(`${this.stackName}-throttled`, {
+      type: ResponseType.THROTTLED,
+      responseHeaders: {
+        'Access-Control-Allow-Origin': 'method.request.header.Origin'
+      }
+    });
+
     // Only the item-level calls the handler makes; no Scan, Query, Delete or batch access
     dynamoTable.grant(this.lambdaFunction, 'dynamodb:GetItem', 'dynamodb:PutItem');
 
