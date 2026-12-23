@@ -36,5 +36,9 @@
     "kill-port": "^2.0.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "terser": "^5.51.4",
+    "http-proxy-middleware": "^4.2.2"
   }
 }

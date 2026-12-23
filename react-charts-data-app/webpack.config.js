@@ -3,7 +3,6 @@ const {container, DefinePlugin, WebpackError} = require('webpack');
 const path = require('path');
 const zlib = require('zlib');
 const CompressionPlugin = require("compression-webpack-plugin");
-const MinimizerPlugin = require('minimizer-webpack-plugin');
 const deps = require("./package.json").dependencies;
 
 // Production builds must not silently fall back to localhost
@@ -33,8 +32,6 @@ module.exports = {
     },
     optimization: {
         minimize: true,
-        // webpack 5.112+ default minifier breaks React 19's production build (blank page), so use Terser
-        minimizer: [new MinimizerPlugin()],
     },
     module: {
         rules: [
