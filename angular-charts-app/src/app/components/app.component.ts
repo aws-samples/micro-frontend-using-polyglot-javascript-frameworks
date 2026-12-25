@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Inject, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EChartsOption } from 'echarts';
 
 // Cognito id token getter provided by the container app
@@ -11,11 +12,14 @@ import { eChartOption } from './echarts-config/options';
 
 // Importing interfaces
 import { EChartsInitOptions } from './interface/echartInitOptions';
-import { InventoryStats } from './interface/inventoryStats';
+import { InventoryStats, isInventoryStats } from './interface/inventoryStats';
 
 // Set by webpack DefinePlugin; defaults to http://localhost:3000 outside production builds
 declare const CHARTS_BACKEND_API_URL: string;
 const backendAPI = CHARTS_BACKEND_API_URL;
+
+// Dispatched on window by react-charts-data-app after a save, with the saved values as detail
+const CHARTS_UPDATE_EVENT = 'CHARTS_UPDATE_EVENT';
 
 @Component({
   selector: 'app-root',
@@ -26,19 +30,25 @@ const backendAPI = CHARTS_BACKEND_API_URL;
   styleUrls: ['./app.component.scss']
 })
 
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnInit {
   title = 'angular-charts-app';
 
   initOpts: EChartsInitOptions = initOptions;
   options: EChartsOption = eChartOption;
-  mergeOptions = {};
+  mergeOptions: EChartsOption = {};
 
-  private destroyed = false;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(private http : HttpClient, @Inject(AUTH_TOKEN_PROVIDER) private getAuthToken: AuthTokenProvider) {}
 
-  private readonly onChartsUpdate = () => {
-    this.updateChartsData().catch(err => console.error(err));
+  // Draws the saved values directly; a malformed payload falls back to reading them from the API
+  private readonly onChartsUpdate = (event: Event) => {
+    const detail: unknown = (event as CustomEvent<unknown>).detail;
+    if (isInventoryStats(detail)) {
+      this.mergeOptions = this.formatData(detail);
+    } else {
+      this.loadChartsData();
+    }
   };
 
   // The API derives the user from the token, so no user identifier is sent
@@ -46,22 +56,17 @@ export class AppComponent implements OnInit, OnDestroy {
     const token = await this.getAuthToken();
 
     // Sign-out can destroy the app while the token is being fetched
-    if (this.destroyed) {
+    if (this.destroyRef.destroyed) {
       return;
     }
 
-    this.http.get(`${backendAPI}/charts`, { headers: { Authorization: `Bearer ${token}` } })
+    // A 204 (no saved data yet) arrives as null
+    this.http.get<InventoryStats | null>(`${backendAPI}/charts`, { headers: { Authorization: `Bearer ${token}` } })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (Response) => {
-          const API_Response: any = Response;
-
-          if (Response && API_Response) {
-
-            // Formating data according to Charts
-            const formatedData: Object = this.formatData(API_Response);
-
-            // Updating Charts
-            this.mergeOptions = formatedData;
+        next: (stats) => {
+          if (stats) {
+            this.mergeOptions = this.formatData(stats);
           }
         },
         error: (err) => console.error('Failed to load charts data', err)
@@ -69,26 +74,22 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.onChartsUpdate();
+    this.loadChartsData();
 
-    // Refresh the charts whenever the React app saves new data
-    window.addEventListener('CHARTS_UPDATE_EVENT', this.onChartsUpdate, { passive: true });
+    window.addEventListener(CHARTS_UPDATE_EVENT, this.onChartsUpdate, { passive: true });
+    this.destroyRef.onDestroy(() => window.removeEventListener(CHARTS_UPDATE_EVENT, this.onChartsUpdate));
   }
 
-  // The listener is on window, so it outlives the component unless removed
-  ngOnDestroy() {
-    this.destroyed = true;
-    window.removeEventListener('CHARTS_UPDATE_EVENT', this.onChartsUpdate);
-  }
-
-  formatData(inventoryStats: InventoryStats): Object {
+  // Number() also reads rows saved as strings before values were stored as numbers
+  formatData(inventoryStats: InventoryStats): EChartsOption {
+    const value = (field: keyof InventoryStats) => Number(inventoryStats[field]);
 
     // Clubbing shopping categories
-    const electronicsStats = Number(inventoryStats.mobilePhones) + Number(inventoryStats.cameras) + Number(inventoryStats.laptops);
-    const apparel = Number(inventoryStats.jeans) + Number(inventoryStats.shirts) + Number(inventoryStats.shoes);
-    const furniture = Number(inventoryStats.chairs) + Number(inventoryStats.tables) + Number(inventoryStats.wardrobes);
+    const electronicsStats = value('mobilePhones') + value('cameras') + value('laptops');
+    const apparel = value('jeans') + value('shirts') + value('shoes');
+    const furniture = value('chairs') + value('tables') + value('wardrobes');
 
-    const formatedData = {
+    return {
       series: [{
         data: [
           { value: electronicsStats, name: 'Electronics' },
@@ -97,18 +98,21 @@ export class AppComponent implements OnInit, OnDestroy {
         ]
       }, {
         data: [
-          { value: inventoryStats.mobilePhones, name: 'Mobile Phones' },
-          { value: inventoryStats.cameras, name: 'Cameras' },
-          { value: inventoryStats.laptops, name: 'Laptops' },
-          { value: inventoryStats.jeans, name: 'Jeans' },
-          { value: inventoryStats.shirts, name: 'Shirts' },
-          { value: inventoryStats.shoes, name: 'Shoes' },
-          { value: inventoryStats.chairs, name: 'Chairs' },
-          { value: inventoryStats.tables, name: 'Tables' },
-          { value: inventoryStats.wardrobes, name: 'Wardrobes' }
+          { value: value('mobilePhones'), name: 'Mobile Phones' },
+          { value: value('cameras'), name: 'Cameras' },
+          { value: value('laptops'), name: 'Laptops' },
+          { value: value('jeans'), name: 'Jeans' },
+          { value: value('shirts'), name: 'Shirts' },
+          { value: value('shoes'), name: 'Shoes' },
+          { value: value('chairs'), name: 'Chairs' },
+          { value: value('tables'), name: 'Tables' },
+          { value: value('wardrobes'), name: 'Wardrobes' }
         ]
       }]
     };
-    return formatedData;
+  }
+
+  private loadChartsData() {
+    this.updateChartsData().catch(err => console.error(err));
   }
 }

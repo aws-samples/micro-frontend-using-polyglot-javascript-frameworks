@@ -5,13 +5,14 @@ export const CHART_FIELDS = ['mobilePhones', 'cameras', 'laptops', 'chairs', 'ta
 
 export type ChartsData = Record<string, number>;
 
-// Every chart field must be a non-negative number; other keys (e.g. userId) are ignored
+// Every chart field must be a non-negative whole number; other keys (e.g. userId) are ignored.
+// DynamoDB's marshaller refuses numbers above 2^53, so those must be rejected here, not with a 500.
 export function parseChartsData(body: unknown): { data: ChartsData } | { invalidFields: string[] } {
     const input = (body !== null && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
 
     const invalidFields = CHART_FIELDS.filter((field) => {
       const value = input[field];
-      return typeof value !== 'number' || !Number.isFinite(value) || value < 0;
+      return !Number.isSafeInteger(value) || (value as number) < 0;
     });
 
     if (invalidFields.length > 0) {

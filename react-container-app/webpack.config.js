@@ -40,7 +40,9 @@ const contentSecurityPolicy = () => {
   const origin = (url) => new URL(url).origin;
   const remotes = [reactChartsDataAppUrl, angularChartsAppUrl].map(origin).join(' ');
   const region = cognitoRegion();
-  const cognito = `https://cognito-idp.${region}.amazonaws.com${region.startsWith('cn-') ? '.cn' : ''}`;
+  const dnsSuffix = `amazonaws.com${region.startsWith('cn-') ? '.cn' : ''}`;
+  // cognito-idp signs the user in; cognito-identity is called by fetchAuthSession when an identity pool exists
+  const cognito = `https://cognito-idp.${region}.${dnsSuffix} https://cognito-identity.${region}.${dnsSuffix}`;
   return [
     "default-src 'self'",
     `script-src 'self' ${remotes}`,
@@ -62,7 +64,7 @@ module.exports = (env, argv) => {
 
   return {
     entry: './src/index',
-    mode: 'production',
+    mode: production ? 'production' : 'development',
     devServer: {
       static: {
         directory: path.join(__dirname, 'build'),
@@ -74,7 +76,7 @@ module.exports = (env, argv) => {
       path: path.resolve(__dirname, 'build')
     },
     optimization: {
-      minimize: true,
+      minimize: production,
     },
     module: {
       rules: [
@@ -125,7 +127,8 @@ module.exports = (env, argv) => {
         template: './public/index.html',
         meta: csp ? { 'Content-Security-Policy': { 'http-equiv': 'Content-Security-Policy', content: csp } } : {}
       }),
-      new CompressionPlugin({
+      // Brotli at quality 11 is slow, so it only runs for production builds
+      production && new CompressionPlugin({
         filename: "[path][base].br",
         algorithm: "brotliCompress",
         test: /\.(js|css|html|svg)$/,

@@ -2,7 +2,8 @@ import 'mdb-react-ui-kit/dist/css/mdb.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import { MDBContainer, MDBCol } from 'mdb-react-ui-kit';
 import '@aws-amplify/ui-react/styles.css';
-import React from 'react';
+import React, { Suspense } from 'react';
+import { RemoteBoundary } from './remote-boundary';
 import './style.css';
 
 /* ***************Importing Micro-frontend App Components ********
@@ -14,7 +15,7 @@ const ChartDataApp = React.lazy(() => import('reactChartsDataApp/ChartData').the
 //Importing Angular Charts App
 const ChartsApp = React.lazy(() => import('../../utils/external-angular-app'));
 
-export type ContainerProps = { user?: any; getAuthToken: () => Promise<string> };
+export type ContainerProps = { getAuthToken: () => Promise<string> };
 
 class Container extends React.Component<ContainerProps> {
   render() {
@@ -26,13 +27,21 @@ class Container extends React.Component<ContainerProps> {
               <div className="ReactAppHeader">
                 <i>@React App</i>
               </div>
-              <ChartDataApp className="reactChartsDataApp" user={this.props.user} getAuthToken={this.props.getAuthToken}></ChartDataApp>
+              <RemoteBoundary name="React Charts Data App">
+                <Suspense fallback={<div>loading...</div>}>
+                  <ChartDataApp getAuthToken={this.props.getAuthToken}/>
+                </Suspense>
+              </RemoteBoundary>
             </MDBCol>
             <MDBCol className="AngularAppColumn">
               <div className="AngularAppHeader">
                 <i>@Angular App</i>
               </div>
-              <ChartsApp getAuthToken={this.props.getAuthToken}/>
+              <RemoteBoundary name="Angular Charts App">
+                <Suspense fallback={<div>loading...</div>}>
+                  <ChartsApp getAuthToken={this.props.getAuthToken}/>
+                </Suspense>
+              </RemoteBoundary>
             </MDBCol>
           </div>
         </MDBContainer></>

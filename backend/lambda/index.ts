@@ -9,7 +9,6 @@ import * as helpers from './helper';
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Creating AWS DynamoDB client
@@ -72,7 +71,7 @@ app.get('/charts', async (req, res) => {
    } catch (err) {
        // Returning generic error message if something goes wrong
        console.error('Failed to read charts data', err);
-       res.status(500).send('Something went wrong!')
+       res.status(500).json({ message: 'Something went wrong!' })
    }
 });
 
@@ -93,7 +92,7 @@ app.post('/charts', async (req, res) => {
     const parsed = helpers.parseChartsData(req.body);
 
     if ('invalidFields' in parsed) {
-      res.status(400).json({ message: 'Chart fields must be non-negative numbers', invalidFields: parsed.invalidFields })
+      res.status(400).json({ message: 'Chart fields must be non-negative whole numbers', invalidFields: parsed.invalidFields })
       return
     }
 
@@ -101,11 +100,11 @@ app.post('/charts', async (req, res) => {
       await dynamo.send(new PutCommand(helpers.createChartsDataQuery(userId, parsed.data)));
 
       // Returning success message
-      res.status(200).send('ChartsData saved successfully')
+      res.status(200).json({ message: 'ChartsData saved successfully' })
     } catch(err) {
       // Returning generic error message if something goes wrong
       console.error('Failed to save charts data', err);
-      res.status(500).send('Something went wrong!')
+      res.status(500).json({ message: 'Something went wrong!' })
     }
 })
 

@@ -1,6 +1,9 @@
 {
   "name": "angular-charts-app",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=26.0.0"
+  },
   "scripts": {
     "clean": "rm -rf node_modules dist",
     "start": "npm run lint && npx kill-port 8082 && ng serve",

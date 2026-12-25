@@ -1,7 +1,6 @@
 import * as cdk from 'aws-cdk-lib';
 import { LambdaDynamoDBApiStack } from '../src/lambda-dynamdb-api-stack';
 import { CodeRepositoryStack } from '../src/code-commit-repository';
-import { LambdaCICDStack } from '../src/lambda-ci-cd';
 
 const app = new cdk.App();
 
@@ -27,7 +26,7 @@ if (allowedOrigins.includes('*')) {
 
 // Backend Services for the Microfrontend App
 // Services - AWS Lambda, Amazon API Gateway and Amazon Dynamodb
-const lambdaFunction = new LambdaDynamoDBApiStack(app, 'Microfrontend-Backend', {
+new LambdaDynamoDBApiStack(app, 'Microfrontend-Backend', {
     stackName: 'Microfrontend-Backend',
     dynamoDBTable: 'microfrontend-charts',
     userPoolId,
@@ -53,20 +52,6 @@ new CodeRepositoryStack(app, 'Microfrontend-Angular-Charts-App-CodeRepository', 
     stackName: 'microfrontend-angular-charts-app',
     repositoryName: 'microfrontend-angular-charts-app',
     sourceCodePath: '../angular-charts-app/'
-})
-
-// Code Repository for the Backend Lambda function
-const lambdaFunctionRepository = new CodeRepositoryStack(app, 'Microfrontend-Backend-Lambda-Function-CodeRepository', {
-    stackName: 'microfrontend-backend-lambda-function',
-    repositoryName: 'microfrontend-backend-lambda-function',
-    sourceCodePath: './lambda/'
-})
-
-// Setting up the CI/CD for the Backend Lambda function using AWS Code Suite
-new LambdaCICDStack(app, 'Microfrontend-Backend-Lambda-CICD', {
-    stackName: 'microfrontend-backend-lambda-cicd',
-    repository: lambdaFunctionRepository.repository,
-    lambdaFunction: lambdaFunction.lambdaFunction,
 })
 
 app.synth();

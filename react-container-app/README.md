@@ -91,7 +91,7 @@ Select *microfrontend-react-container-app* repository from the drop down and sel
 - Select an existing service role or create a new one so Amplify Hosting may access your resources.
 - Click on *Advanced settings* drop down and set a environment variable for the micro-frontend app **REACT_CHARTS_DATA_APP** (Copy the value of ***React Charts Data App Domain***) *[(Get from Step 5 in the React Charts Data APP deployment)](../react-charts-data-app/README.md)*)
 - set another environment variable for the Micro-frontend app **ANGULAR_CHARTS_APP** (Copy the value of ***Angular Charts App Domain***) *[(Get from Step 5 in the Angular Charts APP deployment)](../angular-charts-app/README.md)*)
-- set the environment variable **CHARTS_BACKEND_API** (Copy the value of ***APIGatewayURL***) *[(can get from Step 6 in the backend app deployment)](../backend/README.md)*). The container does not call the API itself, but its Content-Security-Policy only lets the page talk to this API, the two app domains and Cognito, so the production build fails without it.
+- set the environment variable **CHARTS_BACKEND_API** (Copy the value of ***APIGatewayURL***) *[(can get from Step 5 in the backend app deployment)](../backend/README.md)*). The container does not call the API itself, but its Content-Security-Policy only lets the page talk to this API, the two app domains and Cognito, so the production build fails without it.
 
 `customHttp.yml` in this folder adds security headers (HSTS, `nosniff`, no framing) on Amplify Hosting. The other two apps have their own copy.
 

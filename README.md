@@ -64,11 +64,12 @@ Micro-Frontend Charts Application provides a sample way to implement Micro-Front
 ### Key Highlights of the sample Micro-Frontend App
 
 - Micro-Frontend sample implementation with React and Angular frameworks
-- Webpack5 and ModuleFederation for the Micro-Frontend
+- Webpack 5 and Module Federation for the Micro-Frontend
 - AWS Amplify for Frontend application deployment along with CI/CD
-- Amazon Cognito for user authentication (using Amplify CLI) and for authorizing calls to the backend API
-- AWS CodeSuite for Backend Deployment
-- Infrastructure automation using Cloud Development Kit (CDK)   
+- Serverless backend API on Amazon API Gateway, AWS Lambda and Amazon DynamoDB
+- Amazon Cognito for user authentication, and a user pool authorizer on the API
+- Content-Security-Policy, security response headers and API throttling by default
+- Infrastructure automation using Cloud Development Kit (CDK)
 
 </dd></dl>
 
@@ -139,6 +140,20 @@ Use the mounted component within the container application in the <i>/react-cont
 ![angular-charts-app-in-react-container](additional-assets/angular-charts-app-in-react-container.png)
 
 </dd></dl>
+
+### d) <ins>Communication between the Micro-Frontends</ins>
+
+The two apps share no code. After a successful save, the React Charts Data App dispatches a browser event on `window`, and the Angular Charts App redraws its charts from it:
+
+| Field | Value |
+|----------|-------------------------|
+| Event name | `CHARTS_UPDATE_EVENT` |
+| Dispatched by | `react-charts-data-app/src/components/ChartData.tsx` |
+| Listened for by | `angular-charts-app/src/app/components/app.component.ts` |
+| `detail` | The nine saved values as numbers: `mobilePhones`, `cameras`, `laptops`, `chairs`, `tables`, `wardrobes`, `jeans`, `shirts`, `shoes` |
+
+The Angular app reloads the values from the API when `detail` is missing a field or holds anything other than a non-negative whole number. The field list is defined separately in `react-charts-data-app/src/components/ChartData.tsx`, `angular-charts-app/src/app/components/interface/inventoryStats.ts` and `backend/lambda/helper.ts`, and the Angular chart in `app.component.ts` and `echarts-config/options.ts` names each field, so a new field means changing all of them.
+
 </dd></dl>
 
 ## 4: Sample Overview <a name="sample-overview"></a>
@@ -188,13 +203,15 @@ Backend infrastructure code is automated using AWS Cloud Development Kit (AWS CD
 
 Name | Version |
 |-----------------------|----------------------------------|
-| [NodeJS](https://nodejs.org/en/download) | 26.x LTS |
+| [NodeJS](https://nodejs.org/en/download) | see [`.nvmrc`](.nvmrc) |
 | [Typescript](https://www.typescriptlang.org/download) | 6.0 |
 | [ReactJS](https://react.dev/) | 19.3 |
 | [Angular](https://angular.dev/tools/cli/setup-local) | 22.3 |
 | [CDK CLI](https://www.npmjs.com/package/aws-cdk) | 2.1151 |
-| [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) | 2.7.35 |
-| [AMPLIFY CLI](https://docs.amplify.aws/cli/start/install/) | 10.7.1 |
+| [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) | 2.27 or later |
+| [AMPLIFY CLI](https://docs.amplify.aws/cli/start/install/) | 14.7 or later |
+
+The Node version is pinned in `.nvmrc`, and every package declares it as an `engines` floor, so `npm ci` warns when run on an older version.
 
 ### <ins>Prerequisite verification</ins>
 
@@ -206,7 +223,7 @@ Check if you have all the required prerequisites by executing the following comm
 node -v
 ```
 
-2: Node
+2: CDK CLI
 ```console 
 cdk --version
 ```
@@ -232,7 +249,7 @@ To deploy the Micro-frontend application, deploy the apps one by one in this ord
 `Note: For all the apps open new terminal and clone the repository as mentioned in the deployment of each of the below apps`
 
 1. **[React Container App](react-container-app/README.md), Steps 1 to 5**: creates the Amazon Cognito user pool. The Backend App deploy needs its user pool id.
-2. **[Backend App](backend/README.md)**: deploys the API (API Gateway, Lambda and DynamoDB), the CodeCommit repositories for all apps, and the Lambda pipeline.
+2. **[Backend App](backend/README.md)**: deploys the API (API Gateway, Lambda and DynamoDB) and the CodeCommit repositories the three frontends are built from.
 3. **[Angular Charts App](angular-charts-app/README.md)**: deploys the Angular app that draws the charts.
 4. **[React Charts Data App](react-charts-data-app/README.md)**: deploys the React app with the data entry form.
 5. **[React Container App](react-container-app/README.md), Steps 6 to 8**: deploys the Container App and allows its domain on the Backend API.

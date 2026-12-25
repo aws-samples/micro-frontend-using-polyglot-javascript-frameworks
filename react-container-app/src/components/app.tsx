@@ -31,9 +31,9 @@ class App extends React.Component {
           {({ signOut, user }) => (
             <div>
               {user && (
-                <><Header signOut={signOut} user={user} />
+                <><Header signOut={signOut} />
                   <Suspense fallback={<div>loading...</div>}>
-                    <Container user={user} getAuthToken={getAuthToken} />
+                    <Container getAuthToken={getAuthToken} />
                   </Suspense>
                   <Footer/>
                 </>

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { MDBRow, MDBInputGroup, MDBTypography, MDBBtn } from 'mdb-react-ui-kit';
+import { MDBRow, MDBInputGroup, MDBTypography } from 'mdb-react-ui-kit';
 import React from 'react';
 
 import './style.css';
@@ -18,8 +18,11 @@ interface ChartState extends Record<ChartField, number | ''> {
 
 const backendAPI = process.env.CHARTS_BACKEND_API_URL;
 
+// Listened for by angular-charts-app, which draws the saved values from the event detail
+const CHARTS_UPDATE_EVENT = 'CHARTS_UPDATE_EVENT';
+
 // ChartData Props
-export type ChartDataProps = { user?: any; getAuthToken: () => Promise<string> };
+export type ChartDataProps = { getAuthToken: () => Promise<string> };
 
 // ChartData Component
 export class ChartData extends React.Component<ChartDataProps, ChartState> {
@@ -88,7 +91,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
     void this.getChartsData();
   }
 
-  saveData(event) {
+  saveData(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     if (!this.state.loaded || this.state.saving) {
       return;
@@ -98,8 +101,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
 
     this.updateChartsData(values).then(() => {
       this.setState({ errorMessage: '', saving: false });
-      // Tells the Angular app to refresh its charts
-      window.dispatchEvent(new CustomEvent('CHARTS_UPDATE_EVENT', { detail: values }));
+      window.dispatchEvent(new CustomEvent(CHARTS_UPDATE_EVENT, { detail: values }));
     }).catch((err) => {
       console.error('Failed to save charts data', err);
       this.setState({ errorMessage: 'Could not save the chart data. Please try again.', saving: false });
@@ -107,7 +109,7 @@ export class ChartData extends React.Component<ChartDataProps, ChartState> {
   }
 
   // Trigged when change event is detected on the input box
-  handleChange(event) {
+  handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
     this.setState({ [name]: value === '' ? '' : Number(value) } as Pick<ChartState, ChartField>);
   }

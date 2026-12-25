@@ -17,80 +17,85 @@ const requireEnvInProduction = (names) => ({
     }
 });
 
-module.exports = {
-    entry: './src/index',
-    mode: 'development',
-    devServer: {
-        static: {
-            directory: path.join(__dirname, 'build'),
+module.exports = (env, argv) => {
+    const production = (argv.mode || 'production') === 'production';
+
+    return {
+        entry: './src/index',
+        mode: production ? 'production' : 'development',
+        devServer: {
+            static: {
+                directory: path.join(__dirname, 'build'),
+            },
+            port: 8081
         },
-        port: 8081
-    },
-    output: {
-        publicPath: 'auto',
-        path: path.resolve(__dirname, 'build'),
-    },
-    optimization: {
-        minimize: true,
-    },
-    module: {
-        rules: [
-            {
-                test: /\.[jt]sx?$/,
-                loader: 'ts-loader',
-                exclude: /node_modules/,
-            },
-            {
-                test: /\.(css|scss)$/,
-                use: ["style-loader", "css-loader"],
-            },
-            {
-                test: /\.(png|svg|jpg|jpeg|gif|ico)$/,
-                exclude: /node_modules/,
-                type: 'asset/resource'
-            }
-        ]
-    },
-    resolve: {
-        extensions: ['.js', '.jsx', '.ts', '.tsx'],
-    },
-    plugins: [
-        new container.ModuleFederationPlugin({
-            name: 'reactChartsDataApp',
-            filename: 'remoteEntry.js',
-            exposes: {
-                './ChartData': './src/components/ChartData',
-            },
-            shared: {
-                'react': {
-                    singleton: true,
-                    requiredVersion: deps["react"]
+        output: {
+            publicPath: 'auto',
+            path: path.resolve(__dirname, 'build'),
+        },
+        optimization: {
+            minimize: production,
+        },
+        module: {
+            rules: [
+                {
+                    test: /\.[jt]sx?$/,
+                    loader: 'ts-loader',
+                    exclude: /node_modules/,
                 },
-                'react-dom': {
-                    singleton: true,
-                    requiredVersion: deps["react-dom"]
+                {
+                    test: /\.(css|scss)$/,
+                    use: ["style-loader", "css-loader"],
+                },
+                {
+                    test: /\.(png|svg|jpg|jpeg|gif|ico)$/,
+                    exclude: /node_modules/,
+                    type: 'asset/resource'
                 }
-            },
-        }),
-        new HtmlWebpackPlugin({
-            template: './public/index.html',
-        }),
-        new CompressionPlugin({
-            filename: "[path][base].br",
-            algorithm: "brotliCompress",
-            test: /\.(js|css|html|svg)$/,
-            compressionOptions: {
-              params: {
-                [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-              },
-            },
-            threshold: 10240,
-            minRatio: 0.8,
-            deleteOriginalAssets: false,
-        }),
-        new DefinePlugin({
-            'process.env.CHARTS_BACKEND_API_URL': JSON.stringify(process.env.CHARTS_BACKEND_API || 'http://localhost:3000'),
-        }),
-        requireEnvInProduction(['CHARTS_BACKEND_API'])
-    ],
+            ]
+        },
+        resolve: {
+            extensions: ['.js', '.jsx', '.ts', '.tsx'],
+        },
+        plugins: [
+            new container.ModuleFederationPlugin({
+                name: 'reactChartsDataApp',
+                filename: 'remoteEntry.js',
+                exposes: {
+                    './ChartData': './src/components/ChartData',
+                },
+                shared: {
+                    'react': {
+                        singleton: true,
+                        requiredVersion: deps["react"]
+                    },
+                    'react-dom': {
+                        singleton: true,
+                        requiredVersion: deps["react-dom"]
+                    }
+                },
+            }),
+            new HtmlWebpackPlugin({
+                template: './public/index.html',
+            }),
+            // Brotli at quality 11 is slow, so it only runs for production builds
+            production && new CompressionPlugin({
+                filename: "[path][base].br",
+                algorithm: "brotliCompress",
+                test: /\.(js|css|html|svg)$/,
+                compressionOptions: {
+                  params: {
+                    [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+                  },
+                },
+                threshold: 10240,
+                minRatio: 0.8,
+                deleteOriginalAssets: false,
+            }),
+            new DefinePlugin({
+                'process.env.CHARTS_BACKEND_API_URL': JSON.stringify(process.env.CHARTS_BACKEND_API || 'http://localhost:3000'),
+            }),
+            requireEnvInProduction(['CHARTS_BACKEND_API'])
+        ],
+    };
 };

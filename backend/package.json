@@ -1,6 +1,9 @@
 {
   "name": "microfrontend-serverless-backend",
   "version": "0.1.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
   "bin": {
     "microfrontend-serverless-backend": "bin/microfrontend-serverless-backend.js"
   },
@@ -11,11 +14,11 @@
     "build": "tsc",
     "watch": "tsc -w",
     "lint": "eslint",
-    "deploy": "npm run build:lambda && eslint && cdk deploy --all --outputs-file ./cdk-outputs.json",
-    "build:lambda": "esbuild ./lambda/index.ts --bundle --minify --sourcemap --platform=node --target=node26 --outdir=./lambda-compiled-code/",
+    "test": "esbuild lambda/index.test.ts --bundle --platform=node --target=node26 --outfile=test-build/index.test.js --log-level=warning && node --test test-build/index.test.js",
+    "deploy": "eslint && cdk deploy --all --outputs-file ./cdk-outputs.json",
     "lock:lambda": "cd lambda && npm install --package-lock-only --workspaces=false",
     "cdk": "eslint && cdk",
-    "clean": "rm -rf node_modules lib lambda-compiled-code cdk-outputs.json"
+    "clean": "rm -rf node_modules lib cdk-outputs.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

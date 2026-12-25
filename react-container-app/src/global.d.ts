@@ -3,7 +3,8 @@ declare module 'angularChartsApp/angularChartsApp' {
 }
 
 declare module 'reactChartsDataApp/ChartData' {
-  export { ChartData } from 'reactChartsDataApp/ChartData';
+  import type { ComponentType } from 'react';
+  export const ChartData: ComponentType<{ getAuthToken: () => Promise<string> }>;
 }
 
 declare module "*.png" {

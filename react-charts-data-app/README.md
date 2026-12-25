@@ -63,7 +63,7 @@ Select *microfrontend-react-charts-data-app* repository from the drop down and s
 
 - Select *Environment* as **Dev** from the drop down
 - Select an existing service role or create a new one so Amplify Hosting may access your resources.
-- Click on *Advanced settings* drop down and set the environment variable **CHARTS_BACKEND_API** (Copy the value of ***APIGatewayURL***) *[(can get from Step 6 in the backend app deployment)](../backend/README.md)*)
+- Click on *Advanced settings* drop down and set the environment variable **CHARTS_BACKEND_API** (Copy the value of ***APIGatewayURL***) *[(can get from Step 5 in the backend app deployment)](../backend/README.md)*)
 
 ![react-data-app-amplify-build-setting-1](../additional-assets/react-data-app-amplify-build-setting-1.png)
 ![react-data-app-amplify-build-setting-2](../additional-assets/react-data-app-amplify-build-setting-2.png)

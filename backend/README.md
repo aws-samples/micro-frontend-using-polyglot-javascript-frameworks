@@ -4,7 +4,7 @@ The Backend Application contains API code for the Micro-Frontend Application alo
 
 API Code is written in NodeJS and deployed on AWS Lambda. APIs are responsible for creating and updating records on the DynamoDB Table. 
 
-Infrastructure automation is performed using AWS CDK written in Typescript. CDK contains the code for AWS resources (AWS CodeCommit Repository for Backend app and Micro-Frontends, AWS CodeBuild, AWS CodePipeline, AWS DynamoDB).
+Infrastructure automation is performed using AWS CDK written in Typescript. CDK contains the code for AWS resources (AWS CodeCommit repositories for the Micro-Frontend apps, AWS Lambda, Amazon API Gateway, Amazon DynamoDB).
 
 ## Essential Components 
 
@@ -23,10 +23,11 @@ The partition key is the `sub` claim of the signed-in user, taken from the id to
 
 | Key | Data Type | 
 |----------|-------------------------|
-| userId | Sting(PK) |
+| userId | String (PK) |
 | cameras | Number |
 | chairs | Number |
 | jeans | Number |
+| laptops | Number |
 | mobilePhones | Number |
 | shirts | Number |
 | shoes | Number |
@@ -37,10 +38,8 @@ The partition key is the `sub` claim of the signed-in user, taken from the id to
 
 | Resources | Purpose | 
 |----------|-------------------------|
-| AWS CodeCommit | Code Repository for Backend App and Micro-Frontend Apps |
-| AWS Build | Leveraged for Building and Deploying code on AWS Lambda function |
-| AWS CodePipeline | Leveraged to automate release pipeline |
-| AWS Lambda Function | Leveraged to deploy backend code | 
+| AWS CodeCommit | Code Repository for the three Micro-Frontend Apps, connected to Amplify Hosting |
+| AWS Lambda Function | Runs the backend code. CDK bundles `lambda/index.ts` with esbuild at synth time | 
 | AWS API Gateway | Front door and trigger for Lambda Function |
 | Amazon Cognito user pool authorizer | Validates the caller's id token before the request reaches the Lambda function |
 
@@ -78,25 +77,21 @@ cd micro-frontend-using-polyglot-javascript-frameworks/backend
 npm ci
 ```
 
-`npm ci` installs the exact versions in `package-lock.json`. The Lambda pipeline builds `lambda/` on its own from `lambda/package-lock.json`, so after changing `lambda/package.json` run `npm run lock:lambda` to update that lockfile.
+`npm ci` installs the exact versions in `package-lock.json`, which covers `lambda/` as well because it is declared a workspace, and those installed versions are what CDK bundles into the function. `lambda/package-lock.json` is the file CDK reads to find the bundling root, so run `npm run lock:lambda` after changing `lambda/package.json` to keep it current.
 
-#### Step 3: Compile Lambda function code (TypeScript to Javascript) 
+There is no separate build step for the Lambda code. `cdk synth` and `cdk deploy` bundle `lambda/index.ts` with esbuild.
 
-```console
-npm run build:lambda
-```
+#### Step 3: Bootstrap Environment (Optional)
 
-#### Step 4: Bootstrap Environment (Optional)
+Bootstrap environment is required only for the first time when you are running CDK on the AWS account. Bootstrapping creates resources that may be needed to deploy your stack like an Amazon S3 bucket for storing files and IAM roles that grant permissions needed to perform deployments.
 
-Bootstrap environment is requried only for the first time when are running CDK on the AWS account. Bootstrapping creates resources that may be needed to deploy your stack like an Amazon S3 bucket for storing files and IAM roles that grant permissions needed to perform deployments.
-
-Pass the same context values as the deploy in Step 5.
+Pass the same context values as the deploy in Step 4.
 
 ```console
 cdk bootstrap -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=http://localhost:8080
 ```
 
-#### Step 5: Deploy infrastructure on AWS 
+#### Step 4: Deploy infrastructure on AWS 
 
 Pass the Cognito user pool id and the browser origins allowed to call the API. The React Container App domain is only known after its hosting step, so use the local container origin for now and run the same command again with the real domain once the Container App is deployed.
 
@@ -105,11 +100,20 @@ npm run lint
 npx cdk deploy --all --outputs-file ./cdk-outputs.json -c userPoolId=<cognito-user-pool-id> -c allowedOrigins=http://localhost:8080
 ```
 
-#### Step 6: Getting the Backend API URI 
+#### Step 5: Getting the Backend API URI 
 
 Once the CDK deployment is successful, go to the *cdk-outputs.json* file present in the backend app, and copy the value of "APIGatewayURL". We would need API URL for the frontend apps. 
 
-![CDK Output](../additional-assets/cdk-output.png)
+```json
+{
+  "Microfrontend-Backend": {
+    "MicrofrontendBackendEndpoint1C1BC1A6": "https://<api-id>.execute-api.<region>.amazonaws.com/prod/",
+    "APIGatewayURL": "https://<api-id>.execute-api.<region>.amazonaws.com/prod"
+  }
+}
+```
+
+The three CodeCommit repository stacks declare no outputs, so only the API stack appears in this file.
 
 After completing the Backend App deployment, we can proceed with the Frontend Applications deployment.
 
