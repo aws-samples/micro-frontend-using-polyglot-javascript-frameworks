@@ -1,0 +1,50 @@
+.shell-header {
+  height: 64px;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: #232f3e;
+  color: #fff;
+}
+
+.shell-brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.shell-brand i {
+  color: #6a94dc;
+  margin-right: 0.5rem;
+}
+
+.shell-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: #c5cbd3;
+}
+
+.shell-sign-out {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+}
+
+.shell-sign-out:hover,
+.shell-sign-out:focus {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Phones: icon-only brand and no email, so the header fits on one row */
+@media (max-width: 600px) {
+  .shell-brand-name,
+  .shell-email {
+    display: none;
+  }
+}

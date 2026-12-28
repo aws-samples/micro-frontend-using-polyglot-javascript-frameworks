@@ -1,0 +1,98 @@
+body {
+  margin: 0;
+  background-color: #f7f8fa;
+  color: #332d2d;
+}
+
+/* MDB writes button labels in capitals; the store uses normal case on every page */
+.btn {
+  text-transform: none;
+  font-size: 0.875rem;
+}
+
+.shell-body {
+  display: flex;
+}
+
+.shell-page {
+  flex: 1;
+  min-width: 0;
+  /* Bottom room so the corner legend never covers the last row */
+  padding: 2.5rem 1.5rem 4.5rem;
+}
+
+@media (max-width: 600px) {
+  .shell-body {
+    flex-direction: column;
+  }
+
+  .shell-page {
+    padding: 2.5rem 1rem 3rem;
+  }
+}
+
+/* "Team boundaries" button: a labelled dashed outline around each part of the page, in its team's colour */
+.team-shell {
+  --team-colour: #9e9e9e;
+}
+
+.team-catalog {
+  --team-colour: #3b71ca;
+}
+
+.team-orders {
+  --team-colour: #dc4c64;
+}
+
+.team-boundary {
+  position: relative;
+}
+
+.show-teams .team-boundary {
+  outline: 2px dashed var(--team-colour);
+  outline-offset: 10px;
+  border-radius: 8px;
+}
+
+.show-teams .team-boundary::before {
+  content: attr(data-team);
+  position: absolute;
+  z-index: 3;
+  top: -26px;
+  left: -2px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--team-colour);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.show-teams .team-shell {
+  outline-offset: -6px;
+  border-radius: 0;
+}
+
+.show-teams .team-shell::before {
+  top: auto;
+  bottom: -9px;
+  left: 24px;
+}
+
+/* Header and column are one container; only the header carries its label */
+.show-teams .shell-side::before {
+  content: none;
+}
+
+.show-teams .team-widget {
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.show-teams .team-widget::before {
+  top: -25px;
+  left: auto;
+  right: -2px;
+}

@@ -1,0 +1,76 @@
+.shell-legend {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  display: flex;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  font-size: 0.75rem;
+  color: #616161;
+}
+
+.shell-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.shell-legend-swatch {
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.shell-legend-catalog {
+  --swatch: #3b71ca;
+}
+
+.shell-legend-orders {
+  --swatch: #dc4c64;
+}
+
+.shell-legend-shell {
+  --swatch: #9e9e9e;
+}
+
+.shell-legend-swatch {
+  background: var(--swatch);
+}
+
+/* The legend is container UI, so "Team boundaries" outlines it like the container */
+.show-teams .shell-legend {
+  border-color: transparent;
+  outline: 2px dashed #9e9e9e;
+  outline-offset: -1px;
+}
+
+.show-teams .shell-legend::before {
+  content: attr(data-team);
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: #9e9e9e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Phones: no room in the corner without covering the cards */
+@media (max-width: 600px) {
+  .shell-legend {
+    display: none;
+  }
+}

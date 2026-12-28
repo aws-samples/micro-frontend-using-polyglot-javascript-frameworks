@@ -1,0 +1,136 @@
+.shell-side {
+  width: 220px;
+  flex: none;
+  min-height: calc(100vh - 64px);
+  padding: 1.4rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: #fff;
+  border-right: 1px solid #e0e0e0;
+}
+
+.shell-side-heading {
+  padding: 0.6rem 0.65rem 0.25rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9e9e9e;
+}
+
+.shell-side-heading:not(:first-child) {
+  margin-top: 0.75rem;
+}
+
+.shell-nav-link,
+.shell-team-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.shell-nav-link i,
+.shell-team-toggle i {
+  width: 18px;
+  text-align: center;
+  color: #9e9e9e;
+}
+
+.shell-nav-link {
+  color: #4f4f4f;
+}
+
+.shell-nav-link:hover {
+  background: #f2f4f7;
+  color: #332d2d;
+}
+
+.shell-nav-link.active {
+  background: #e7eefa;
+  color: #1f3f73;
+}
+
+.shell-nav-link.active i {
+  color: #3b71ca;
+}
+
+.shell-nav-dot {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.shell-nav-dot-catalog {
+  background: #3b71ca;
+}
+
+.shell-nav-dot-orders {
+  background: #dc4c64;
+}
+
+.shell-team-toggle {
+  border: 1px solid #d6d9de;
+  background: #fff;
+  color: #332d2d;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.shell-team-toggle:hover {
+  background: #f2f4f7;
+}
+
+.shell-team-toggle-label {
+  white-space: nowrap;
+}
+
+.shell-team-toggle-state {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: #9e9e9e;
+}
+
+.shell-team-toggle[aria-pressed='true'] {
+  border-color: #9cb8e8;
+  background: #e7eefa;
+  color: #1f3f73;
+}
+
+.shell-team-toggle[aria-pressed='true'] i,
+.shell-team-toggle[aria-pressed='true'] .shell-team-toggle-state {
+  color: #3b71ca;
+}
+
+/* Phones: the column becomes a row of buttons under the header */
+@media (max-width: 600px) {
+  .shell-side {
+    width: auto;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .shell-side-heading,
+  .shell-nav-dot,
+  .shell-team-toggle-label,
+  .shell-team-toggle-state {
+    display: none;
+  }
+
+  .shell-nav-link,
+  .shell-team-toggle {
+    width: auto;
+  }
+
+  .shell-team-toggle {
+    margin-left: auto;
+  }
+}

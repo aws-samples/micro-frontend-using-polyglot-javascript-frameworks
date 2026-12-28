@@ -1,0 +1,167 @@
+.signin-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.signin-intro {
+  background: #2d3a4f;
+  color: #b7c0cf;
+  padding: 3rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.signin-brand {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.signin-brand i {
+  color: #7fa6e6;
+  margin-right: 0.5rem;
+}
+
+.signin-story h2 {
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 2.5rem 0 0.75rem;
+}
+
+.signin-story p {
+  max-width: 420px;
+  line-height: 1.5;
+  margin: 0 0 2rem;
+}
+
+.signin-story ul {
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signin-story li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 1rem 0;
+  border-top: 1px solid #3e4b61;
+  font-size: 0.875rem;
+}
+
+.signin-story li > span {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.signin-team-catalog > span {
+  background: #3b71ca;
+}
+
+.signin-team-orders > span {
+  background: #dc4c64;
+}
+
+.signin-story b {
+  display: block;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.signin-form {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+/* The form sits on the page background rather than in Amplify's boxed card */
+.signin-form [data-amplify-authenticator] {
+  width: 100%;
+  max-width: 420px;
+}
+
+.signin-form [data-amplify-authenticator] [data-amplify-router] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Replaced by the links in each form's footer */
+.signin-form .amplify-tabs__list {
+  display: none;
+}
+
+/* Sign-in and sign-up headers sit above the form, so they take its padding; the others render inside it */
+.signin-heading {
+  padding: 0 2rem;
+}
+
+form .signin-heading {
+  padding: 0;
+}
+
+.signin-heading h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+.signin-heading p {
+  color: #757575;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.signin-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+  font-size: 0.875rem;
+  color: #757575;
+}
+
+.signin-links button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #3b71ca;
+  white-space: nowrap;
+}
+
+.signin-links button:hover {
+  text-decoration: underline;
+}
+
+/* Phones and narrow windows: the brand stays, the story makes way for the form */
+@media (max-width: 900px) {
+  .signin-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .signin-intro {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .signin-story {
+    display: none;
+  }
+
+  .signin-form {
+    align-items: start;
+    padding: 1.5rem 0.5rem;
+  }
+}

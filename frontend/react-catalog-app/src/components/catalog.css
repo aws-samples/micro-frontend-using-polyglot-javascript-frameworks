@@ -1,0 +1,137 @@
+/* Every class is prefixed: this stylesheet is injected into the container's page */
+.catalog-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalog-head h1 {
+  font-size: 1.75rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.catalog-owner {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.2rem 0.6rem;
+  border-radius: 1rem;
+  background: #e7eefa;
+  color: #2d5aa3;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.catalog-card {
+  background: #fff;
+  border: 1px solid #e6e8ec;
+  border-radius: 10px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.catalog-card:hover {
+  border-color: #cfdcf4;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+}
+
+.catalog-art {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: #e7eefa;
+  color: #3b71ca;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+}
+
+.catalog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.catalog-body h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.catalog-body h2 a {
+  color: inherit;
+}
+
+.catalog-body h2 a:hover {
+  color: #3b71ca;
+}
+
+.catalog-body p {
+  font-size: 0.875rem;
+  color: #757575;
+  margin: 0;
+}
+
+.catalog-foot {
+  display: flex;
+  /* Baseline keeps the price level with the order control when a message appears below it */
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-top: 1px solid #f0f1f4;
+  padding-top: 0.9rem;
+}
+
+.catalog-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.catalog-detail {
+  flex-direction: row;
+  gap: 1.5rem;
+  padding: 1.75rem;
+}
+
+.catalog-detail:hover {
+  border-color: #e6e8ec;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.catalog-detail .catalog-art {
+  width: 96px;
+  height: 96px;
+  border-radius: 16px;
+  font-size: 2.75rem;
+  flex: none;
+}
+
+.catalog-detail .catalog-body {
+  gap: 0.6rem;
+}
+
+.catalog-detail .catalog-body h2 {
+  font-size: 1.5rem;
+}
+
+.catalog-detail .catalog-foot {
+  justify-content: flex-start;
+  gap: 2rem;
+  margin-top: 0.75rem;
+}
+
+.catalog-back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
